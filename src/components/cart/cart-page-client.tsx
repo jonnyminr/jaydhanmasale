@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +16,7 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuthModal } from "@/components/auth/auth-context";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +32,9 @@ export function CartPageClient({
 }: {
   shippingConfig: ShippingRatesConfig;
 }) {
+  const router = useRouter();
+  const { status } = useSession();
+  const { openModal } = useAuthModal();
   const items = useActiveCartItems();
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -277,11 +283,20 @@ export function CartPageClient({
             </div>
           </dl>
 
-          <Button asChild size="lg" className="mt-6 w-full">
-            <Link href="/checkout">
-              Proceed to Checkout
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <Button
+            type="button"
+            size="lg"
+            className="mt-6 w-full"
+            onClick={() => {
+              if (status !== "authenticated") {
+                openModal({ callbackUrl: "/checkout", fromRedirect: true });
+                return;
+              }
+              router.push("/checkout");
+            }}
+          >
+            Proceed to Checkout
+            <ArrowRight className="h-4 w-4" />
           </Button>
 
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-cinnamon-400">

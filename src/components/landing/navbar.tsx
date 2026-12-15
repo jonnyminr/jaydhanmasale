@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { useAuthModal } from "@/components/auth/auth-context";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserMenu } from "@/components/shared/user-menu";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 export function LandingNavbar() {
   const { data: session, status } = useSession();
+  const { openModal } = useAuthModal();
   const isLoggedIn = status === "authenticated" && Boolean(session?.user);
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -89,17 +91,19 @@ export function LandingNavbar() {
           {isLoggedIn ? (
             <UserMenu />
           ) : (
-            <Button
-              asChild
-              size="sm"
-              className="hidden sm:inline-flex"
-              data-auth-gate="true"
-            >
-              <Link href="/shop">
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button asChild size="sm" variant="outline">
+                <Link href="/shop">Shop Masale</Link>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => openModal()}
+              >
                 <User className="h-4 w-4" />
-                Shop / Log in
-              </Link>
-            </Button>
+                Log in
+              </Button>
+            </div>
           )}
 
           <button
@@ -139,15 +143,26 @@ export function LandingNavbar() {
                 {session?.user?.role === "ADMIN" ? "Open Admin Panel" : "Enter Spice Store"}
               </Link>
             ) : (
-              <Link
-                href="/shop"
-                data-auth-gate="true"
-                onClick={() => setMobileMenuOpen(false)}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-chili-500 px-4 py-3 text-sm font-semibold text-cream-50"
-              >
-                <User className="h-4 w-4" />
-                Log in to Shop Masale
-              </Link>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href="/shop"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex items-center justify-center rounded-xl border border-sand-300 bg-cream-100 px-4 py-2.5 text-sm font-semibold text-cinnamon-700"
+                >
+                  Shop Masale
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openModal();
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-chili-500 px-4 py-2.5 text-sm font-semibold text-cream-50"
+                >
+                  <User className="h-4 w-4" />
+                  Log in
+                </button>
+              </div>
             )}
           </nav>
         </div>

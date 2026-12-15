@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { PolicyShell } from "@/components/shared/policy-shell";
 import { siteConfig } from "@/config/site";
 
@@ -9,11 +7,7 @@ export const metadata: Metadata = {
   description: `How ${siteConfig.name} collects, protects, and uses customer account, shipping, and payment data.`,
 };
 
-export default async function PrivacyPolicyPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/policies/privacy");
-  }
+export default function PrivacyPolicyPage() {
 
   return (
     <PolicyShell

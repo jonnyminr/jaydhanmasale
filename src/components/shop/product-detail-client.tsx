@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   Award,
   Check,
@@ -15,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuthModal } from "@/components/auth/auth-context";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { PincodeChecker } from "@/components/shop/pincode-checker";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +37,8 @@ export function ProductDetailClient({
   fssaiNumber,
 }: ProductDetailClientProps) {
   const router = useRouter();
+  const { status } = useSession();
+  const { openModal } = useAuthModal();
   const addItem = useCartStore((s) => s.addItem);
 
   const initialVariant =
@@ -111,6 +115,10 @@ export function ProductDetailClient({
 
   function handleBuyNow() {
     if (!addSelectedToCart()) return;
+    if (status !== "authenticated") {
+      openModal({ callbackUrl: "/checkout", fromRedirect: true });
+      return;
+    }
     router.push("/checkout");
   }
 

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuthModal } from "@/components/auth/auth-context";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +29,8 @@ import { useActiveCartItems, useCartStore } from "@/store/cart-store";
 
 export function CartDrawer() {
   const router = useRouter();
+  const { status } = useSession();
+  const { openModal } = useAuthModal();
   const items = useActiveCartItems();
   const drawerOpen = useCartStore((s) => s.drawerOpen);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
@@ -332,6 +336,13 @@ export function CartDrawer() {
                     type="button"
                     onClick={() => {
                       setDrawerOpen(false);
+                      if (status !== "authenticated") {
+                        openModal({
+                          callbackUrl: "/checkout",
+                          fromRedirect: true,
+                        });
+                        return;
+                      }
                       router.push("/checkout");
                     }}
                   >

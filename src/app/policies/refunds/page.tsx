@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { PolicyShell } from "@/components/shared/policy-shell";
 import { siteConfig } from "@/config/site";
 
@@ -9,11 +7,7 @@ export const metadata: Metadata = {
   description: `Order cancellations, damaged parcel replacements, and Razorpay refund timelines for ${siteConfig.name}.`,
 };
 
-export default async function RefundPolicyPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/policies/refunds");
-  }
+export default function RefundPolicyPage() {
 
   return (
     <PolicyShell

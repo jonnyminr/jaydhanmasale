@@ -13,16 +13,41 @@ const PUBLIC_ASSET_PREFIXES = [
   "/sitemap.xml",
 ];
 
+const PUBLIC_STOREFRONT_PREFIXES = [
+  "/shop",
+  "/products",
+  "/cart",
+  "/policies",
+  "/contact",
+];
+
+function isPublicStorefrontPath(pathname: string): boolean {
+  if (pathname === "/") return true;
+  if (
+    PUBLIC_STOREFRONT_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 const protectedHandler = auth((req) => {
   const { pathname, search } = req.nextUrl;
 
-  if (pathname.startsWith("/api/auth") || pathname === "/api/webhooks/razorpay") {
+  if (
+    pathname.startsWith("/api/auth") ||
+    pathname === "/api/webhooks/razorpay" ||
+    pathname === "/api/realtime/stock" ||
+    pathname === "/api/ai/spice-pairing"
+  ) {
     return NextResponse.next();
   }
 
   const sessionUser = req.auth?.user;
 
-  // Unauthenticated access to any protected API route -> 401 JSON
+  // Unauthenticated access to protected API routes -> 401 JSON
   if (!sessionUser && pathname.startsWith("/api/")) {
     return NextResponse.json(
       { error: "Authentication required" },
@@ -30,9 +55,10 @@ const protectedHandler = auth((req) => {
     );
   }
 
-  // Unauthenticated access to any protected page -> redirect to "/" with login modal open
+  // Unauthenticated access to checkout/orders/account/admin -> redirect with login modal open
   if (!sessionUser) {
-    const redirectUrl = new URL("/", req.url);
+    const landingPath = pathname.startsWith("/checkout") ? "/cart" : "/";
+    const redirectUrl = new URL(landingPath, req.url);
     redirectUrl.searchParams.set("login", "1");
     redirectUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
     return NextResponse.redirect(redirectUrl);
@@ -61,9 +87,8 @@ const protectedHandler = auth((req) => {
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;
 
-  // Bypass Auth.js on static assets and public landing page "/"
   if (
-    pathname === "/" ||
+    isPublicStorefrontPath(pathname) ||
     PUBLIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   ) {
     return NextResponse.next();

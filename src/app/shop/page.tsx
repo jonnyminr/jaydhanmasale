@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { AlertTriangle, Sparkles } from "lucide-react";
-import { auth } from "@/auth";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { RealtimeStockBadge } from "@/components/shop/realtime-stock-badge";
@@ -9,6 +7,7 @@ import { ShopCatalogClient } from "@/components/shop/shop-catalog-client";
 import { SpiceAiAssistant } from "@/components/shop/spice-ai-assistant";
 import { Badge } from "@/components/ui/badge";
 import { siteConfig } from "@/config/site";
+import { getOptionalSession } from "@/lib/session";
 import {
   catalogFilterSchema,
   getCategories,
@@ -30,10 +29,7 @@ function pickString(val: string | string[] | undefined): string | undefined {
 }
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/shop");
-  }
+  const session = await getOptionalSession();
 
   const parsedFilters = catalogFilterSchema.safeParse({
     category: pickString(searchParams.category),
@@ -98,10 +94,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               <div className="flex flex-col items-start gap-2 md:items-end">
                 <RealtimeStockBadge />
                 <div className="text-xs text-cinnamon-500">
-                  Signed in as{" "}
-                  <span className="font-semibold text-cinnamon-700">
-                    {session.user.name}
-                  </span>
+                  {session?.user ? (
+                    <>
+                      Signed in as{" "}
+                      <span className="font-semibold text-cinnamon-700">
+                        {session.user.name}
+                      </span>
+                    </>
+                  ) : (
+                    <span>Browse freely &bull; Log in at checkout</span>
+                  )}
                 </div>
               </div>
             </div>

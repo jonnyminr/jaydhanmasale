@@ -4,19 +4,23 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Menu, Package, ShieldCheck, ShoppingBag, Store, X } from "lucide-react";
+import { Menu, Package, ShieldCheck, ShoppingBag, Store, User, X } from "lucide-react";
+import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserMenu } from "@/components/shared/user-menu";
+import { Button } from "@/components/ui/button";
 import { useActiveCartItems, useCartStore } from "@/store/cart-store";
 import { cn } from "@/lib/utils";
 
 export function StoreHeader() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const { openModal } = useAuthModal();
   const bindUser = useCartStore((s) => s.bindUser);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const items = useActiveCartItems();
+  const isLoggedIn = status === "authenticated" && Boolean(session?.user);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
@@ -91,7 +95,19 @@ export function StoreHeader() {
             </span>
           </button>
 
-          <UserMenu />
+          {isLoggedIn ? (
+            <UserMenu />
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => openModal()}
+            >
+              <User className="h-4 w-4" />
+              <span className="hidden sm:inline">Log in</span>
+            </Button>
+          )}
 
           <button
             type="button"

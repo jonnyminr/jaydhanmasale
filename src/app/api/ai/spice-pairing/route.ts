@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { generateSpicePairingAdvice } from "@/server/neon";
+import { checkRateLimit, extractClientIp } from "@/server/rate-limit";
 
 const pairingSchema = z.object({
   query: z.string().trim().min(2, "Enter a dish or spice name").max(200),
@@ -10,11 +10,12 @@ const pairingSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const session = await auth();
-    if (!session?.user) {
+    const ip = extractClientIp(request.headers);
+    const rate = checkRateLimit(`ai-pairing:${ip}`, 20, 15 * 60 * 1000);
+    if (!rate.allowed) {
       return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
+        { error: "Too many AI pairing requests. Please wait a few minutes." },
+        { status: 429 }
       );
     }
 

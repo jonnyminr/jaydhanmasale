@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { CartPageClient } from "@/components/cart/cart-page-client";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
@@ -12,11 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function CartPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/cart");
-  }
-
   const shippingConfig = await getStoreShippingConfig();
 
   return (

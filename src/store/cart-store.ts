@@ -39,9 +39,42 @@ export const useCartStore = create<CartState>()(
 
       bindUser: (userId) => {
         const nextKey = userId?.trim() || DEFAULT_USER_KEY;
-        if (get().activeUserId !== nextKey) {
-          set({ activeUserId: nextKey });
+        const { activeUserId, cartsByUser } = get();
+        if (activeUserId === nextKey) return;
+
+        // When logging in from guest browsing, carry guest cart items into the user's cart
+        const guestItems = cartsByUser[DEFAULT_USER_KEY] ?? [];
+        if (nextKey !== DEFAULT_USER_KEY && guestItems.length > 0) {
+          const existingUserItems = cartsByUser[nextKey] ?? [];
+          const mergedMap = new Map<string, CartItem>();
+
+          for (const item of existingUserItems) {
+            mergedMap.set(item.variantId, item);
+          }
+          for (const item of guestItems) {
+            const prev = mergedMap.get(item.variantId);
+            if (prev) {
+              mergedMap.set(item.variantId, {
+                ...prev,
+                quantity: Math.min(prev.maxStock, prev.quantity + item.quantity),
+              });
+            } else {
+              mergedMap.set(item.variantId, item);
+            }
+          }
+
+          set({
+            activeUserId: nextKey,
+            cartsByUser: {
+              ...cartsByUser,
+              [DEFAULT_USER_KEY]: [],
+              [nextKey]: Array.from(mergedMap.values()),
+            },
+          });
+          return;
         }
+
+        set({ activeUserId: nextKey });
       },
 
       setDrawerOpen: (open) => set({ drawerOpen: open }),

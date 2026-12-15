@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Clock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { auth } from "@/auth";
 import { ContactForm } from "@/components/shared/contact-form";
 import { PolicyShell } from "@/components/shared/policy-shell";
 import { siteConfig } from "@/config/site";
+import { getOptionalSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -12,10 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/contact");
-  }
+  const session = await getOptionalSession();
 
   return (
     <PolicyShell
@@ -63,7 +59,7 @@ export default async function ContactPage() {
         <h2 className="mb-4 font-serif text-xl font-semibold text-cinnamon-700">
           Write to Us
         </h2>
-        <ContactForm defaultName={session.user.name} />
+        <ContactForm defaultName={session?.user?.name} />
       </div>
     </PolicyShell>
   );

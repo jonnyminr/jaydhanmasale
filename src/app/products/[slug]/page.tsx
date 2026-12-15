@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { auth } from "@/auth";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { ProductCard } from "@/components/shop/product-card";
@@ -42,11 +41,6 @@ export async function generateMetadata({
 }
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
-  const session = await auth();
-  if (!session?.user) {
-    redirect(`/?login=1&callbackUrl=/products/${params.slug}`);
-  }
-
   const [data, storeConfig] = await Promise.all([
     getActiveProductBySlug(params.slug),
     getStoreShippingConfig(),
