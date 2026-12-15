@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --turmeric: #E3A81C;
+    --chili: #B3261E;
+    --cardamom: #3F5E3A;
+    --cream: #FBF6EC;
+    --cinnamon: #2B1B12;
+    --sand: #EFE4D0;
+
+    --background: #FBF6EC;
+    --foreground: #2B1B12;
+
+    --card: #FFFDF8;
+    --card-foreground: #2B1B12;
+
+    --popover: #FFFDF8;
+    --popover-foreground: #2B1B12;
+
+    --primary: #B3261E;
+    --primary-foreground: #FFFDF8;
+
+    --secondary: #EFE4D0;
+    --secondary-foreground: #2B1B12;
+
+    --muted: #F4EBDA;
+    --muted-foreground: #6C5344;
+
+    --accent: #E3A81C;
+    --accent-foreground: #2B1B12;
+
+    --destructive: #B3261E;
+    --destructive-foreground: #FFFDF8;
+
+    --border: #E5D6BC;
+    --input: #DFCEB1;
+    --ring: #E3A81C;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: #1B110B;
+    --foreground: #FBF6EC;
+
+    --card: #241710;
+    --card-foreground: #FBF6EC;
+
+    --popover: #241710;
+    --popover-foreground: #FBF6EC;
+
+    --primary: #E3A81C;
+    --primary-foreground: #2B1B12;
+
+    --secondary: #342117;
+    --secondary-foreground: #FBF6EC;
+
+    --muted: #2E1D14;
+    --muted-foreground: #CDBAA8;
+
+    --accent: #E3A81C;
+    --accent-foreground: #2B1B12;
+
+    --destructive: #D94941;
+    --destructive-foreground: #FFFDF8;
+
+    --border: #3E281C;
+    --input: #472E21;
+    --ring: #E3A81C;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif tracking-tight text-cinnamon-700 dark:text-cream-100;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-turmeric-500 ring-offset-2 ring-offset-background;
+  }
+}
+
+/* Subtle spice paisley / mandala geometric background pattern */
+.bg-spice-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232B1B12' stroke-opacity='0.045' stroke-width='1'%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Cpath d='M40 6v12M40 62v12M6 40h12M62 40h12M16 16l8.5 8.5M55.5 55.5L64 64M64 16l-8.5 8.5M24.5 55.5L16 64'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23E3A81C' fill-opacity='0.12' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.bg-spice-pattern-light {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FBF6EC' stroke-opacity='0.06' stroke-width='1'%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Cpath d='M40 6v12M40 62v12M6 40h12M62 40h12M16 16l8.5 8.5M55.5 55.5L64 64M64 16l-8.5 8.5M24.5 55.5L16 64'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-invoice {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

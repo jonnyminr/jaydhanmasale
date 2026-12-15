@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Shahi Biryani Masala Blend">
+  <defs>
+    <radialGradient id="bg-bir" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="65%" stop-color="#F6EAD4"/>
+      <stop offset="100%" stop-color="#E7CEAB"/>
+    </radialGradient>
+    <radialGradient id="mound-bir" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#C88735"/>
+      <stop offset="55%" stop-color="#9B591E"/>
+      <stop offset="100%" stop-color="#5E310D"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg-bir)"/>
+  <circle cx="200" cy="240" r="148" fill="none" stroke="#E3A81C" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <ellipse cx="200" cy="365" rx="125" ry="24" fill="#2B1B12" fill-opacity="0.12"/>
+  <path d="M88 260 C88 345 140 370 200 370 C260 370 312 345 312 260 Z" fill="#3B2518"/>
+  <ellipse cx="200" cy="260" rx="112" ry="26" fill="#5A3D2C"/>
+  <path d="M98 258 Q200 135 302 258 Q200 284 98 258 Z" fill="url(#mound-bir)"/>
+  <!-- Saffron & bay leaf accents -->
+  <path d="M180 185 Q195 170 212 182" stroke="#B3261E" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <path d="M202 195 Q218 182 228 196" stroke="#B3261E" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="265" cy="382" rx="28" ry="11" transform="rotate(-18 265 382)" fill="#62895E"/>
+  <text x="200" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="4" fill="#6C5344">SHAHI BLEND • MACE &amp; SHAHI JEERA</text>
+</svg>

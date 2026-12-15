@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Nagaur Kasuri Methi Sun-dried Fenugreek Leaves">
+  <defs>
+    <radialGradient id="bg-methi" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="65%" stop-color="#EDF2E6"/>
+      <stop offset="100%" stop-color="#D7E2CA"/>
+    </radialGradient>
+    <radialGradient id="mound-methi" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#6A8C4F"/>
+      <stop offset="55%" stop-color="#486934"/>
+      <stop offset="100%" stop-color="#2B421E"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg-methi)"/>
+  <circle cx="200" cy="240" r="148" fill="none" stroke="#3F5E3A" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <ellipse cx="200" cy="365" rx="125" ry="24" fill="#2B1B12" fill-opacity="0.11"/>
+  <path d="M88 260 C88 345 140 370 200 370 C260 370 312 345 312 260 Z" fill="#462D20"/>
+  <ellipse cx="200" cy="260" rx="112" ry="26" fill="#614231"/>
+  <path d="M98 258 Q200 142 302 258 Q200 284 98 258 Z" fill="url(#mound-methi)"/>
+  <!-- Leaf flakes -->
+  <ellipse cx="170" cy="222" rx="10" ry="6" transform="rotate(-25 170 222)" fill="#7AA15B"/>
+  <ellipse cx="226" cy="216" rx="11" ry="6" transform="rotate(20 226 216)" fill="#85AC65"/>
+  <ellipse cx="198" cy="200" rx="9" ry="5" transform="rotate(-8 198 200)" fill="#7AA15B"/>
+  <ellipse cx="138" cy="382" rx="11" ry="6" transform="rotate(15 138 382)" fill="#486934"/>
+  <ellipse cx="272" cy="384" rx="10" ry="5" transform="rotate(-12 272 384)" fill="#5C8245"/>
+  <text x="200" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="4" fill="#3F5E3A">NAGAUR • SHADE-DRIED LEAVES</text>
+</svg>

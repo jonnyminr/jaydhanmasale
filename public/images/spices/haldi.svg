@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Stone-ground Haldi Turmeric Powder in brass katori">
+  <defs>
+    <radialGradient id="bg-haldi" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="60%" stop-color="#F6ECD7"/>
+      <stop offset="100%" stop-color="#EAD8B8"/>
+    </radialGradient>
+    <radialGradient id="mound-haldi" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#F6C844"/>
+      <stop offset="55%" stop-color="#E3A81C"/>
+      <stop offset="100%" stop-color="#A86B08"/>
+    </radialGradient>
+    <linearGradient id="bowl-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6B4A35"/>
+      <stop offset="50%" stop-color="#3B2518"/>
+      <stop offset="100%" stop-color="#22140C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg-haldi)"/>
+  <circle cx="200" cy="240" r="148" fill="none" stroke="#E3A81C" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <ellipse cx="200" cy="365" rx="125" ry="24" fill="#2B1B12" fill-opacity="0.12"/>
+  <path d="M88 260 C88 345 140 370 200 370 C260 370 312 345 312 260 Z" fill="url(#bowl-brass)"/>
+  <ellipse cx="200" cy="260" rx="112" ry="26" fill="#503423"/>
+  <path d="M98 258 Q200 138 302 258 Q200 284 98 258 Z" fill="url(#mound-haldi)"/>
+  <ellipse cx="200" cy="258" rx="102" ry="18" fill="#D59311" fill-opacity="0.35"/>
+  <!-- Turmeric root accents -->
+  <ellipse cx="122" cy="378" rx="34" ry="12" transform="rotate(-14 122 378)" fill="#C98A14"/>
+  <ellipse cx="145" cy="386" rx="26" ry="10" transform="rotate(10 145 386)" fill="#E3A81C"/>
+  <!-- Subtle spice dust -->
+  <circle cx="275" cy="384" r="3" fill="#E3A81C" fill-opacity="0.6"/>
+  <circle cx="290" cy="376" r="2" fill="#C98A14" fill-opacity="0.5"/>
+  <circle cx="110" cy="356" r="2.5" fill="#E3A81C" fill-opacity="0.55"/>
+  <text x="200" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="4" fill="#6C5344">SINGLE ORIGIN • 5% CURCUMIN</text>
+</svg>

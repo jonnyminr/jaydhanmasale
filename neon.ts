@@ -1,0 +1,28 @@
+import { defineConfig } from "@neon/config/v1";
+
+export default defineConfig({
+  // Declare your Neon services here
+  preview: {
+    realtime: {
+      allowedOrigins: ["http://localhost:3000"],
+    },
+  },
+  auth: true,
+  aiGateway: true,
+  functions: {
+    hello: { name: "Storefront Health & Catalog Count", source: "./hello.ts" },
+  },
+  // Branch policy: per-branch tuning
+  branch: (branch) => {
+    if (branch.isDefault) {
+      // Default branch: no overrides, uses project defaults
+      return {};
+    }
+    if (!branch.exists) {
+      // New non-default branches: auto-expire
+      return { ttl: "7d" };
+    }
+    // Existing branch: no changes
+    return {};
+  },
+});
