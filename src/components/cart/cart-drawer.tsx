@@ -167,8 +167,7 @@ export function CartDrawer() {
                     Your Spice Bag is Empty
                   </h3>
                   <p className="mt-1.5 max-w-xs text-sm text-cinnamon-500">
-                    Explore our 18 freshly stone-ground masale and pick your
-                    kitchen pack weights.
+                    Explore our 15 freshly stone-ground masale in 100g and 1kg packs.
                   </p>
                   <Button
                     type="button"

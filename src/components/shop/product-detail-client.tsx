@@ -241,12 +241,12 @@ export function ProductDetailClient({
               Select Pack Weight
             </span>
             <span className="text-xs text-cinnamon-400">
-              Moisture-barrier zip pouch
+              100g &amp; 1kg moisture-barrier pouches
             </span>
           </div>
 
           <div
-            className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+            className="mt-2.5 grid grid-cols-2 gap-2.5"
             role="radiogroup"
             aria-label="Pack weight options"
           >

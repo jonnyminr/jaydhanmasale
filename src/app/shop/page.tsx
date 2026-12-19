@@ -87,8 +87,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                   The {siteConfig.name} Pantry
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-cinnamon-500 sm:text-base">
-                  Choose your exact kitchen weight from 50g trial packs to 500g family
-                  refills. Free India Post delivery on orders above Rs. 999.
+                  Choose between 100g everyday packs and 1kg family pouches. Free India
+                  Post delivery on orders above Rs. 999.
                 </p>
               </div>
               <div className="flex flex-col items-start gap-2 md:items-end">

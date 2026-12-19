@@ -23,8 +23,8 @@ export function FeaturedProductsSection() {
               Featured masale from this week&apos;s grind
             </h2>
             <p className="mt-2 hidden text-base text-cinnamon-500 sm:block">
-              Launching with 18 foundational Indian spices—single-origin powders, whole
-              aromatics, and slow-roasted family blends.
+              Launching with 15 foundational Indian spices—Maharashtrian special
+              masale, non-veg &amp; biryani blends, and pure ground powders.
             </p>
           </div>
 
@@ -34,7 +34,7 @@ export function FeaturedProductsSection() {
             className="hidden w-fit shrink-0 sm:inline-flex"
           >
             <Link href="/shop">
-              Browse all 18 masale
+              Browse all 15 masale
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -149,10 +149,10 @@ export function FeaturedProductsSection() {
             href="/shop"
             className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-cinnamon-700 px-6 text-sm font-semibold text-cream-50 shadow-sm transition-colors hover:bg-cinnamon-600"
           >
-            Browse all 18 masale
+            Browse all 15 masale
           </Link>
           <p className="mt-2.5 text-xs text-cinnamon-400">
-            Showing 4 of 18 launch spices
+            Showing 4 of 15 launch spices
           </p>
         </div>
       </div>

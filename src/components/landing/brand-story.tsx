@@ -19,7 +19,7 @@ const MOBILE_PILLARS = [
   {
     num: "3",
     title: "Honest kitchen sizes",
-    text: "50g to 500g nitrogen-flushed zip pouches.",
+    text: "100g & 1kg nitrogen-flushed zip pouches.",
   },
 ];
 
@@ -137,7 +137,7 @@ export function BrandStorySection() {
                       Honest Kitchen Sizes
                     </h3>
                     <p className="text-sm text-cream-200/80">
-                      50g, 100g, 250g &amp; 500g nitrogen-flushed zip pouches for peak aroma.
+                      100g &amp; 1kg nitrogen-flushed zip pouches for peak aroma.
                     </p>
                   </div>
                 </div>

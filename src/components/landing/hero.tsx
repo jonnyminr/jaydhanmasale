@@ -69,7 +69,7 @@ export function HeroSection() {
               size="lg"
               className="w-full border-cinnamon-700/40 bg-cream-50 sm:w-auto"
             >
-              <Link href="#featured">Explore 18 launch spices</Link>
+              <Link href="#featured">Explore 15 launch spices</Link>
             </Button>
           </div>
 
@@ -154,7 +154,7 @@ export function HeroSection() {
                   The Everyday Masala Dabba
                 </p>
                 <p className="text-xs text-cinnamon-400">
-                  50g &bull; 100g &bull; 250g &bull; 500g moisture-lock pouches
+                  100g &bull; 1kg moisture-lock pouches
                 </p>
               </div>
               <Badge variant="cardamom" className="shrink-0">

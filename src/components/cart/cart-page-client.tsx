@@ -97,7 +97,7 @@ export function CartPageClient({
         <Button asChild size="lg" className="mt-6">
           <Link href="/shop">
             <ArrowLeft className="h-4 w-4" />
-            Browse 18 Active Masale
+            Browse 15 Active Masale
           </Link>
         </Button>
       </div>

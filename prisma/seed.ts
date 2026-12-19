@@ -32,396 +32,310 @@ interface SeedProduct {
 
 const CATEGORIES = [
   {
-    name: "Ground Spices",
-    slug: "ground-spices",
+    name: "Maharashtrian Special",
+    slug: "maharashtrian-special",
     description:
-      "Cold-milled single-origin powders rich in natural volatile oils and authentic colour.",
-    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+      "Traditional regional roasted masale including Ghati, Malvani, Agri, Kala, Misal, and Goda blends.",
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
     sortOrder: 1,
   },
   {
-    name: "Whole Spices",
-    slug: "whole-spices",
+    name: "Non-Veg & Biryani",
+    slug: "non-veg-biryani",
     description:
-      "Hand-sorted whole pods, berries, buds, and barks for tempering and slow infusions.",
-    imageUrl: `${IMAGE_BASE}/cardamom.svg`,
+      "Rich slow-cooked Mutton, Chicken, and aromatic Chicken Biryani blends.",
+    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
     sortOrder: 2,
   },
   {
     name: "Blended Masale",
     slug: "blended-masale",
     description:
-      "Small-batch cast-iron roasted blends crafted from classic regional recipes.",
+      "Everyday house blends crafted for fragrant pulao, dals, and homestyle gravies.",
     imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
     sortOrder: 3,
   },
   {
-    name: "Regional & Herb Mixes",
-    slug: "regional-mixes",
+    name: "Ground Spices",
+    slug: "ground-spices",
     description:
-      "Shade-dried aromatic leaves and compounded kitchen essentials from specialist regions.",
-    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
+      "100% pure single-origin coriander, turmeric, spicy chilli, and Kashmiri chilli powders.",
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
     sortOrder: 4,
-  },
-  {
-    name: "Specialty Roasts",
-    slug: "specialty-roasts",
-    description:
-      "Seasonal regional dry-chutneys and temple-style spice mixes (expanding soon).",
-    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
-    sortOrder: 5,
   },
 ];
 
 const PRODUCTS: SeedProduct[] = [
   {
-    name: "Selam & Lakadong Haldi",
-    slug: "haldi-turmeric-powder",
-    categorySlug: "ground-spices",
+    name: "Sp. Ghati Masala",
+    slug: "sp-ghati-masala",
+    categorySlug: "maharashtrian-special",
     description:
-      "High-curcumin heirloom turmeric rhizomes sun-cured and stone-ground at low temperature for deep golden colour and warm, earthy flavour.",
-    ingredients: "100% Pure Dried Turmeric Rhizomes (Curcuma longa)",
-    usageTips: "Use 1/2 tsp in dals, sabzis, or warm haldi doodh with crushed black pepper.",
-    shelfLife: "12 months from packaging",
-    origin: "Meghalaya & Tamil Nadu",
-    imageUrl: `${IMAGE_BASE}/haldi.svg`,
-    isFeatured: true,
-    variants: [
-      { weightGram: 50, priceInr: 7900, stock: 45, sku: "JM-HLD-050" },
-      { weightGram: 100, priceInr: 12900, stock: 60, sku: "JM-HLD-100" },
-      { weightGram: 250, priceInr: 28900, stock: 35, sku: "JM-HLD-250" },
-      { weightGram: 500, priceInr: 52900, stock: 22, sku: "JM-HLD-500" },
-    ],
-  },
-  {
-    name: "Kashmiri Lal Mirch",
-    slug: "kashmiri-lal-mirch",
-    categorySlug: "ground-spices",
-    description:
-      "Stem-removed Pampore and Byadgi chillies milled for vibrant crimson hue and smoky mild warmth without synthetic dyes.",
-    ingredients: "100% Stemless Kashmiri & Byadgi Red Chillies",
-    usageTips: "Bloom gently in warm ghee or oil for rogan josh, butter paneer, and tandoori marinades.",
-    shelfLife: "12 months from packaging",
-    origin: "Pampore & Byadgi",
+      "Authentic Sahyadri Ghati masala slow-roasted with dry coconut, fiery red chillies, and whole spices for bold rustic curries.",
+    ingredients:
+      "Red Chillies, Coriander, Cumin, Dry Coconut, Sesame, Cloves, Cinnamon, Black Pepper, Stone Flower, Bay Leaf, Asafoetida",
+    usageTips: "Use 1–2 tsp for rassa bhaji, pithla, or spicy dry sabzis.",
+    shelfLife: "9 months from packaging",
+    origin: "Western Ghats Blend",
     imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
     isFeatured: true,
     variants: [
-      { weightGram: 50, priceInr: 9500, stock: 40, sku: "JM-MLR-050" },
-      { weightGram: 100, priceInr: 16500, stock: 55, sku: "JM-MLR-100" },
-      { weightGram: 250, priceInr: 37900, stock: 30, sku: "JM-MLR-250" },
-      { weightGram: 500, priceInr: 69900, stock: 18, sku: "JM-MLR-500" },
+      { weightGram: 100, priceInr: 6000, stock: 50, sku: "JM-GHT-100" },
+      { weightGram: 1000, priceInr: 56000, stock: 20, sku: "JM-GHT-1000" },
     ],
   },
   {
-    name: "Kumbharwad Dhania Powder",
-    slug: "dhania-coriander-powder",
-    categorySlug: "ground-spices",
+    name: "Sp. Malvani Masala",
+    slug: "sp-malvani-masala",
+    categorySlug: "maharashtrian-special",
     description:
-      "Fragrant green-tinged Kota coriander seeds lightly toasted and coarsely milled to deliver citrusy body to gravies.",
-    ingredients: "100% Pure Roasted Coriander Seeds (Coriandrum sativum)",
-    usageTips: "Add 1–2 tsp to tomato-onion bases to naturally thicken curries with bright aroma.",
+      "Coastal Konkan 16-spice blend balanced with Bedgi chillies, tirphal, coriander, and warm aromatics for authentic Malvani curries.",
+    ingredients:
+      "Bedgi Chilli, Coriander, Cumin, Fennel, Black Pepper, Cloves, Cinnamon, Star Anise, Nutmeg, Mace, Triphal, Stone Flower",
+    usageTips: "Ideal for Malvani fish curry, kombdi vade, and kaju usal.",
     shelfLife: "9 months from packaging",
-    origin: "Kota, Rajasthan",
-    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    origin: "Konkan Coast Blend",
+    imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
+    isFeatured: true,
+    variants: [
+      { weightGram: 100, priceInr: 7600, stock: 45, sku: "JM-MLV-100" },
+      { weightGram: 1000, priceInr: 72000, stock: 18, sku: "JM-MLV-1000" },
+    ],
+  },
+  {
+    name: "Sp. Agri Masala",
+    slug: "sp-agri-masala",
+    categorySlug: "maharashtrian-special",
+    description:
+      "Signature Raigad & Thane Agri-Koli masala crafted for robust heat, deep colour, and rich coastal flavour.",
+    ingredients:
+      "Guntur & Kashmiri Chilli, Coriander, Cumin, Black Pepper, Cloves, Cardamom, Cinnamon, Mustard, Fenugreek, Turmeric",
+    usageTips: "Add 1.5 tsp while roasting onion-garlic paste for Agri curries.",
+    shelfLife: "9 months from packaging",
+    origin: "Raigad Coastal Blend",
+    imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 5900, stock: 50, sku: "JM-DHN-050" },
-      { weightGram: 100, priceInr: 9900, stock: 64, sku: "JM-DHN-100" },
-      { weightGram: 250, priceInr: 21900, stock: 40, sku: "JM-DHN-250" },
-      { weightGram: 500, priceInr: 39900, stock: 25, sku: "JM-DHN-500" },
+      { weightGram: 100, priceInr: 8000, stock: 42, sku: "JM-AGR-100" },
+      { weightGram: 1000, priceInr: 76000, stock: 15, sku: "JM-AGR-1000" },
     ],
   },
   {
-    name: "Unjha Roasted Jeera Powder",
-    slug: "jeera-cumin-powder",
-    categorySlug: "ground-spices",
+    name: "Sp. Mutton Masala",
+    slug: "sp-mutton-masala",
+    categorySlug: "non-veg-biryani",
     description:
-      "Bold Unjha cumin seeds slow-roasted in iron pans and ground fresh for nutty, smoky depth in raitas and chaats.",
-    ingredients: "100% Slow-Roasted Unjha Cumin Seeds",
-    usageTips: "Sprinkle directly over dahi raita, jaljeera, or finished tadka.",
+      "Rich slow-roasted blend of black cardamom, stone flower, nutmeg, and Guntur chilli tailored for tender slow-simmered mutton.",
+    ingredients:
+      "Coriander, Red Chilli, Cumin, Black Cardamom, Cloves, Cinnamon, Black Pepper, Mace, Nutmeg, Stone Flower, Dry Ginger",
+    usageTips: "Marinate or slow-braise with caramelized onions for thick mutton rassa.",
     shelfLife: "9 months from packaging",
-    origin: "Unjha, Gujarat",
+    origin: "House Non-Veg Blend",
     imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
-    isFeatured: false,
+    isFeatured: true,
     variants: [
-      { weightGram: 50, priceInr: 7500, stock: 48, sku: "JM-JRA-050" },
-      { weightGram: 100, priceInr: 13500, stock: 52, sku: "JM-JRA-100" },
-      { weightGram: 250, priceInr: 29900, stock: 28, sku: "JM-JRA-250" },
-      { weightGram: 500, priceInr: 55900, stock: 16, sku: "JM-JRA-500" },
+      { weightGram: 100, priceInr: 9600, stock: 48, sku: "JM-MTN-100" },
+      { weightGram: 1000, priceInr: 96000, stock: 14, sku: "JM-MTN-1000" },
     ],
   },
   {
-    name: "Royal Garam Masala",
-    slug: "royal-garam-masala",
+    name: "Sp. Chicken Masala",
+    slug: "sp-chicken-masala",
+    categorySlug: "non-veg-biryani",
+    description:
+      "Balanced aromatic blend of roasted coriander, Kashmiri chilli, kasuri methi, and warm whole spices for homestyle chicken curries.",
+    ingredients:
+      "Coriander, Kashmiri Chilli, Cumin, Turmeric, Kasuri Methi, Cloves, Cinnamon, Green Cardamom, Black Pepper, Garlic, Ginger",
+    usageTips: "Use 2 tsp per 500g chicken for gravy, sukka, or tandoori style.",
+    shelfLife: "9 months from packaging",
+    origin: "House Non-Veg Blend",
+    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
+    isFeatured: false,
+    variants: [
+      { weightGram: 100, priceInr: 9800, stock: 50, sku: "JM-CHK-100" },
+      { weightGram: 1000, priceInr: 96000, stock: 16, sku: "JM-CHK-1000" },
+    ],
+  },
+  {
+    name: "Chicken Biryani Masala",
+    slug: "chicken-biryani-masala",
+    categorySlug: "non-veg-biryani",
+    description:
+      "Royal dum biryani masala combining shahi jeera, green & black cardamom, mace, star anise, and fragrant dried rose petals.",
+    ingredients:
+      "Shahi Jeera, Green Cardamom, Black Cardamom, Mace, Nutmeg, Cinnamon, Cloves, Bay Leaf, Star Anise, Rose Petals, White Pepper",
+    usageTips: "Layer 1.5 tbsp between basmati rice and chicken masala before sealing for dum.",
+    shelfLife: "9 months from packaging",
+    origin: "Shahi Dum Blend",
+    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
+    isFeatured: false,
+    variants: [
+      { weightGram: 100, priceInr: 13000, stock: 40, sku: "JM-CBR-100" },
+      { weightGram: 1000, priceInr: 120000, stock: 12, sku: "JM-CBR-1000" },
+    ],
+  },
+  {
+    name: "Veg Pulao Masala",
+    slug: "veg-pulao-masala",
     categorySlug: "blended-masale",
     description:
-      "Our flagship 14-spice finishing blend balanced with Malabar black pepper, green & black cardamom, mace, cloves, and Ceylon cinnamon.",
+      "Delicately spiced aromatic blend of green cardamom, fennel, cinnamon, and bay leaf for fragrant vegetable pulao and tehri.",
+    ingredients:
+      "Coriander, Fennel, Shahi Jeera, Green Cardamom, Cinnamon, Cloves, Bay Leaf, Black Pepper, Mace, Nutmeg",
+    usageTips: "Stir 1.5 tsp into sizzling ghee with basmati rice and seasonal vegetables.",
+    shelfLife: "9 months from packaging",
+    origin: "Aromatic Rice Blend",
+    imageUrl: `${IMAGE_BASE}/cardamom.svg`,
+    isFeatured: false,
+    variants: [
+      { weightGram: 100, priceInr: 13000, stock: 38, sku: "JM-VPL-100" },
+      { weightGram: 1000, priceInr: 120000, stock: 10, sku: "JM-VPL-1000" },
+    ],
+  },
+  {
+    name: "Sp. Garam Masala",
+    slug: "sp-garam-masala",
+    categorySlug: "blended-masale",
+    description:
+      "Our flagship slow-roasted 14-spice finishing blend stone-milled to deliver rich warmth and fresh aroma to everyday dals and curries.",
     ingredients:
       "Coriander, Cumin, Black Pepper, Green Cardamom, Black Cardamom, Cloves, Cinnamon, Bay Leaf, Nutmeg, Mace, Fennel, Star Anise, Shahi Jeera, Dry Ginger",
-    usageTips: "Stir 1/2 tsp into curries just 2 minutes before switching off the flame.",
+    usageTips: "Sprinkle 1/2 tsp at the end of cooking and cover for 2 minutes.",
     shelfLife: "9 months from packaging",
-    origin: "House Blend (14 Spices)",
+    origin: "14-Spice House Blend",
     imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
     isFeatured: true,
     variants: [
-      { weightGram: 50, priceInr: 10900, stock: 55, sku: "JM-GRM-050" },
-      { weightGram: 100, priceInr: 18900, stock: 70, sku: "JM-GRM-100" },
-      { weightGram: 250, priceInr: 42900, stock: 34, sku: "JM-GRM-250" },
-      { weightGram: 500, priceInr: 79900, stock: 15, sku: "JM-GRM-500" },
+      { weightGram: 100, priceInr: 7600, stock: 65, sku: "JM-GRM-100" },
+      { weightGram: 1000, priceInr: 72000, stock: 22, sku: "JM-GRM-1000" },
     ],
   },
   {
-    name: "Everyday Kitchen King",
-    slug: "kitchen-king-masala",
-    categorySlug: "blended-masale",
+    name: "Sp. Kala Masala",
+    slug: "sp-kala-masala",
+    categorySlug: "maharashtrian-special",
     description:
-      "Versatile North Indian pantry blend combining roasted aromatics, mild turmeric, dry fenugreek, and subtle tang for daily sabzis.",
+      "Dark-roasted traditional Maharashtrian Kala Masala with toasted dry coconut, sesame, dagad phool, and earthy whole spices.",
     ingredients:
-      "Coriander, Cumin, Turmeric, Kashmiri Chilli, Dry Fenugreek, Mustard, Black Pepper, Cloves, Cardamom, Cinnamon, Dry Ginger, Garlic Flakes, Salt",
-    usageTips: "Ideal for paneer bhurji, aloo gobhi, mixed veg kadhai, and stuffed parathas.",
+      "Coriander, Dry Coconut, Sesame Seeds, Black Pepper, Cumin, Cloves, Cinnamon, Stone Flower, Bay Leaf, Red Chilli, Asafoetida",
+    usageTips: "Perfect for bharli vangi, amti, shev bhaji, and kala mutton.",
     shelfLife: "9 months from packaging",
-    origin: "House Blend",
-    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
-    isFeatured: false,
-    variants: [
-      { weightGram: 50, priceInr: 8900, stock: 42, sku: "JM-KKM-050" },
-      { weightGram: 100, priceInr: 15900, stock: 58, sku: "JM-KKM-100" },
-      { weightGram: 250, priceInr: 34900, stock: 26, sku: "JM-KKM-250" },
-      { weightGram: 500, priceInr: 64900, stock: 12, sku: "JM-KKM-500" },
-    ],
-  },
-  {
-    name: "Amritsari Chole Masala",
-    slug: "chole-masala",
-    categorySlug: "blended-masale",
-    description:
-      "Tangy, robust Punjabi chickpea blend featuring roasted anardana (pomegranate seeds), black salt, dry mango, and warm cloves.",
-    ingredients:
-      "Coriander, Anardana, Cumin, Amchoor, Black Salt, Black Pepper, Ginger, Kashmiri Chilli, Cloves, Cinnamon, Cardamom, Bay Leaf",
-    usageTips: "Simmer 2 tsp with boiled Kabuli chana and finish with julienned ginger tadka.",
-    shelfLife: "9 months from packaging",
-    origin: "Amritsar-Style Blend",
+    origin: "Deccan Roast Blend",
     imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 8500, stock: 38, sku: "JM-CHL-050" },
-      { weightGram: 100, priceInr: 14900, stock: 50, sku: "JM-CHL-100" },
-      { weightGram: 250, priceInr: 32900, stock: 24, sku: "JM-CHL-250" },
-      { weightGram: 500, priceInr: 59900, stock: 10, sku: "JM-CHL-500" },
+      { weightGram: 100, priceInr: 7200, stock: 46, sku: "JM-KLM-100" },
+      { weightGram: 1000, priceInr: 64000, stock: 16, sku: "JM-KLM-1000" },
     ],
   },
   {
-    name: "Mumbai Pav Bhaji Masala",
-    slug: "pav-bhaji-masala",
-    categorySlug: "blended-masale",
+    name: "Sp. Misal Masala",
+    slug: "sp-misal-masala",
+    categorySlug: "maharashtrian-special",
     description:
-      "Street-style Chowpatty blend crafted with Byadgi chillies, fennel, dry mango, and stone flower for buttery, vibrant bhaji.",
+      "Punchy Puneri & Kolhapuri tarri masala crafted to build fiery red kat over sprouted matki usal.",
     ingredients:
-      "Byadgi Chilli, Coriander, Cumin, Fennel, Cinnamon, Black Cardamom, Cloves, Dry Mango, Black Pepper, Stone Flower (Dagad Phool), Turmeric",
-    usageTips: "Saute 2 tbsp in salted butter with mashed vegetables and finish with fresh lime.",
+      "Byadgi & Guntur Chilli, Coriander, Cumin, Dry Coconut, Sesame, Cloves, Cinnamon, Black Pepper, Stone Flower, Dry Ginger, Turmeric",
+    usageTips: "Bloom 2 tbsp in warm oil with garlic-ginger paste for authentic misal tarri.",
     shelfLife: "9 months from packaging",
-    origin: "Mumbai-Style Blend",
+    origin: "Kolhapur & Pune Style",
     imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 8500, stock: 44, sku: "JM-PBM-050" },
-      { weightGram: 100, priceInr: 14900, stock: 55, sku: "JM-PBM-100" },
-      { weightGram: 250, priceInr: 33500, stock: 29, sku: "JM-PBM-250" },
-      { weightGram: 500, priceInr: 61900, stock: 14, sku: "JM-PBM-500" },
+      { weightGram: 100, priceInr: 6800, stock: 54, sku: "JM-MSL-100" },
+      { weightGram: 1000, priceInr: 64000, stock: 18, sku: "JM-MSL-1000" },
     ],
   },
   {
-    name: "Udupi Sambar Masala",
-    slug: "sambar-masala",
-    categorySlug: "blended-masale",
+    name: "Sp. Goda Masala",
+    slug: "sp-goda-masala",
+    categorySlug: "maharashtrian-special",
     description:
-      "Slow-roasted chana dal, urad dal, Guntur & Byadgi chillies, fenugreek, and fragrant curry leaves milled into classic South Indian sambar podi.",
+      "Mild, fragrant sweet-spice Maharashtrian blend featuring toasted sesame, dry coconut, nagkesar, and stone flower.",
     ingredients:
-      "Coriander, Chana Dal, Urad Dal, Byadgi Chilli, Fenugreek Seeds, Turmeric, Cumin, Black Pepper, Curry Leaves, Hing",
-    usageTips: "Whisk 2 tsp into tamarind-toor dal broth along with drumsticks and shallots.",
+      "Coriander, Dry Coconut, White Sesame, Cumin, Cinnamon, Cloves, Black Cardamom, Bay Leaf, Nagkesar, Stone Flower, Asafoetida",
+    usageTips: "Essential for masale bhat, katachi amti, and festive varan-bhat.",
     shelfLife: "9 months from packaging",
-    origin: "Coastal Karnataka Style",
-    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    origin: "Heritage Puneri Blend",
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 8900, stock: 36, sku: "JM-SMB-050" },
-      { weightGram: 100, priceInr: 15500, stock: 48, sku: "JM-SMB-100" },
-      { weightGram: 250, priceInr: 34900, stock: 22, sku: "JM-SMB-250" },
-      { weightGram: 500, priceInr: 64900, stock: 11, sku: "JM-SMB-500" },
+      { weightGram: 100, priceInr: 6800, stock: 48, sku: "JM-GDA-100" },
+      { weightGram: 1000, priceInr: 64000, stock: 15, sku: "JM-GDA-1000" },
     ],
   },
   {
-    name: "Banarasi Chaat Masala",
-    slug: "chaat-masala",
-    categorySlug: "regional-mixes",
+    name: "Coriander Powder",
+    slug: "coriander-powder",
+    categorySlug: "ground-spices",
     description:
-      "Zesty, punchy finishing sprinkler with Himalayan black salt, green mango amchoor, roasted cumin, and mint.",
-    ingredients:
-      "Black Salt (Kala Namak), Amchoor, Roasted Cumin, Coriander, Dry Ginger, Black Pepper, Mint Leaves, Hing, Chilli",
-    usageTips: "Dust over cut fruits, roasted sweet potatoes, pakoras, and nimbu pani.",
-    shelfLife: "12 months from packaging",
-    origin: "Varanasi-Style Blend",
+      "Fragrant Kota coriander seeds lightly toasted and coarsely stone-milled for bright, citrusy body in everyday cooking.",
+    ingredients: "100% Pure Roasted Coriander Seeds (Coriandrum sativum)",
+    usageTips: "Add 1–2 tsp to tomato-onion bases to naturally thicken gravies.",
+    shelfLife: "9 months from packaging",
+    origin: "Kota, Rajasthan",
     imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 6900, stock: 50, sku: "JM-CHT-050" },
-      { weightGram: 100, priceInr: 11900, stock: 62, sku: "JM-CHT-100" },
-      { weightGram: 250, priceInr: 25900, stock: 31, sku: "JM-CHT-250" },
+      { weightGram: 100, priceInr: 4000, stock: 70, sku: "JM-COR-100" },
+      { weightGram: 1000, priceInr: 36000, stock: 26, sku: "JM-COR-1000" },
     ],
   },
   {
-    name: "Nagaur Kasuri Methi",
-    slug: "nagaur-kasuri-methi",
-    categorySlug: "regional-mixes",
+    name: "Turmeric Powder",
+    slug: "turmeric-powder",
+    categorySlug: "ground-spices",
     description:
-      "Hand-cleaned, shade-dried fenugreek leaves from Nagaur fields—de-stemmed for maximum crispness and bittersweet aroma.",
-    ingredients: "100% Shade-Dried Fenugreek Leaves (Trigonella foenum-graecum)",
-    usageTips: "Rub 1 tbsp gently between warm palms over dal makhani or butter chicken.",
+      "High-curcumin Selam & Sangli turmeric rhizomes sun-cured and cold-ground for deep golden colour and earthy aroma.",
+    ingredients: "100% Pure Dried Turmeric Rhizomes (Curcuma longa)",
+    usageTips: "Use 1/2 tsp in dals, sabzis, or warm haldi milk with crushed black pepper.",
     shelfLife: "12 months from packaging",
-    origin: "Nagaur, Rajasthan",
-    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
-    isFeatured: true,
-    variants: [
-      { weightGram: 50, priceInr: 5500, stock: 60, sku: "JM-KSM-050" },
-      { weightGram: 100, priceInr: 9500, stock: 54, sku: "JM-KSM-100" },
-      { weightGram: 250, priceInr: 20900, stock: 26, sku: "JM-KSM-250" },
-    ],
-  },
-  {
-    name: "Hathras Pure Compounded Hing",
-    slug: "hathras-hing-asafoetida",
-    categorySlug: "regional-mixes",
-    description:
-      "Potent resinous asafoetida compounded traditionally so just a pinch releases unmistakable umami warmth in hot ghee.",
-    ingredients: "Asafoetida Resin, Edible Gum Arabic, Rice Flour",
-    usageTips: "Drop a tiny pinch into smoking ghee before adding dal, kadhi, or jeera aloo.",
-    shelfLife: "18 months from packaging",
-    origin: "Hathras, Uttar Pradesh",
+    origin: "Sangli & Selam",
     imageUrl: `${IMAGE_BASE}/haldi.svg`,
-    isFeatured: false,
-    variants: [
-      { weightGram: 50, priceInr: 14900, stock: 35, sku: "JM-HNG-050" },
-      { weightGram: 100, priceInr: 26900, stock: 28, sku: "JM-HNG-100" },
-      { weightGram: 250, priceInr: 59900, stock: 8, sku: "JM-HNG-250" },
-    ],
-  },
-  {
-    name: "Tellicherry Bold Black Pepper",
-    slug: "tellicherry-black-pepper",
-    categorySlug: "whole-spices",
-    description:
-      "Sun-dried late-harvest TGSEB Tellicherry peppercorns prized for high piperine bite and citrusy pine notes.",
-    ingredients: "100% Whole Tellicherry Black Peppercorns (Piper nigrum)",
-    usageTips: "Crack freshly in a mortar just before finishing rasam, pongal, or soups.",
-    shelfLife: "18 months from packaging",
-    origin: "Thalassery, Kerala",
-    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
-    isFeatured: false,
-    variants: [
-      { weightGram: 50, priceInr: 9900, stock: 42, sku: "JM-BPP-050" },
-      { weightGram: 100, priceInr: 17900, stock: 46, sku: "JM-BPP-100" },
-      { weightGram: 250, priceInr: 41900, stock: 24, sku: "JM-BPP-250" },
-      { weightGram: 500, priceInr: 78900, stock: 12, sku: "JM-BPP-500" },
-    ],
-  },
-  {
-    name: "Idukki Green Cardamom",
-    slug: "idukki-green-cardamom",
-    categorySlug: "whole-spices",
-    description:
-      "Hand-graded 8mm emerald green cardamom pods bursting with sweet, camphoraceous seeds for chai, kheer, and biryanis.",
-    ingredients: "100% Whole 8mm Bold Green Cardamom Pods",
-    usageTips: "Lightly bruise 2 pods before steeping in masala chai or slow-simmered payasam.",
-    shelfLife: "15 months from packaging",
-    origin: "Idukki Hills, Kerala",
-    imageUrl: `${IMAGE_BASE}/cardamom.svg`,
     isFeatured: true,
     variants: [
-      { weightGram: 50, priceInr: 16900, stock: 32, sku: "JM-CRD-050" },
-      { weightGram: 100, priceInr: 29900, stock: 38, sku: "JM-CRD-100" },
-      { weightGram: 250, priceInr: 69900, stock: 14, sku: "JM-CRD-250" },
+      { weightGram: 100, priceInr: 5000, stock: 75, sku: "JM-TRM-100" },
+      { weightGram: 1000, priceInr: 48000, stock: 28, sku: "JM-TRM-1000" },
     ],
   },
   {
-    name: "Malabar Whole Cloves (Laung)",
-    slug: "malabar-whole-cloves",
-    categorySlug: "whole-spices",
+    name: "Spicy Chili Powder",
+    slug: "spicy-chili-powder",
+    categorySlug: "ground-spices",
     description:
-      "Plump, oil-rich unopened flower buds selected by hand—intact heads ensure rich eugenol warmth for pulao and spice infusions.",
-    ingredients: "100% Whole Dried Clove Buds (Syzygium aromaticum)",
-    usageTips: "Temper 3–4 whole cloves in ghee with bay leaves for aromatic jeera rice.",
-    shelfLife: "18 months from packaging",
-    origin: "Nagercoil & Malabar",
-    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
-    isFeatured: false,
-    variants: [
-      { weightGram: 50, priceInr: 11500, stock: 40, sku: "JM-CLV-050" },
-      { weightGram: 100, priceInr: 20900, stock: 34, sku: "JM-CLV-100" },
-      { weightGram: 250, priceInr: 47900, stock: 16, sku: "JM-CLV-250" },
-    ],
-  },
-  {
-    name: "Ceylon Sweet Cinnamon Quills",
-    slug: "ceylon-cinnamon-dalchini",
-    categorySlug: "whole-spices",
-    description:
-      "Delicate multi-layered true Ceylon cinnamon quills with subtle floral sweetness and ultra-low coumarin.",
-    ingredients: "100% True Ceylon Cinnamon Inner Bark (Cinnamomum verum)",
-    usageTips: "Simmer a 2-inch quill in biryanis, kormas, or spiced apple compotes.",
-    shelfLife: "18 months from packaging",
-    origin: "Southern Spice Coast",
-    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
-    isFeatured: false,
-    variants: [
-      { weightGram: 50, priceInr: 10500, stock: 30, sku: "JM-CIN-050" },
-      { weightGram: 100, priceInr: 18900, stock: 36, sku: "JM-CIN-100" },
-      { weightGram: 250, priceInr: 43900, stock: 15, sku: "JM-CIN-250" },
-    ],
-  },
-  {
-    name: "Shahi Biryani Masala",
-    slug: "shahi-biryani-masala",
-    categorySlug: "blended-masale",
-    description:
-      "Fragrant dum biryani blend pairing black & green cardamom, shahi jeera, nutmeg, mace, kebab chini, and dried rose petals.",
-    ingredients:
-      "Shahi Jeera, Green Cardamom, Black Cardamom, Mace, Nutmeg, Cinnamon, Cloves, Bay Leaf, Rose Petals, Star Anise, White Pepper, Saffron Extract",
-    usageTips: "Layer 1.5 tsp between parboiled basmati rice and spiced yakhni before sealing for dum.",
-    shelfLife: "9 months from packaging",
-    origin: "Lucknowi & Malabar Blend",
-    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
-    isFeatured: true,
-    variants: [
-      { weightGram: 50, priceInr: 11900, stock: 44, sku: "JM-BRY-050" },
-      { weightGram: 100, priceInr: 19900, stock: 50, sku: "JM-BRY-100" },
-      { weightGram: 250, priceInr: 44900, stock: 20, sku: "JM-BRY-250" },
-      { weightGram: 500, priceInr: 82900, stock: 6, sku: "JM-BRY-500" },
-    ],
-  },
-  {
-    name: "Homestyle Meat Masala",
-    slug: "homestyle-meat-masala",
-    categorySlug: "blended-masale",
-    description:
-      "Deep, slow-roasted blend of Guntur chilli, black cardamom, stone flower, and coriander crafted for rich slow-cooked curries and jackfruit.",
-    ingredients:
-      "Coriander, Guntur Chilli, Cumin, Black Cardamom, Cloves, Cinnamon, Turmeric, Nutmeg, Stone Flower, Dry Ginger, Garlic",
-    usageTips: "Marinate or slow-braise with caramelized onions and tomatoes for deep gravy glaze.",
-    shelfLife: "9 months from packaging",
-    origin: "House Blend",
+      "Sun-dried stemless Guntur & Lavangi red chillies milled pure for crisp, clean heat with zero artificial colour.",
+    ingredients: "100% Pure Stemless Red Chillies",
+    usageTips: "Use sparingly for tadkas, chutneys, and spicy regional curries.",
+    shelfLife: "12 months from packaging",
+    origin: "Guntur & Sankeshwar",
     imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
     isFeatured: false,
     variants: [
-      { weightGram: 50, priceInr: 10500, stock: 34, sku: "JM-MTM-050" },
-      { weightGram: 100, priceInr: 17900, stock: 42, sku: "JM-MTM-100" },
-      { weightGram: 250, priceInr: 39900, stock: 18, sku: "JM-MTM-250" },
-      { weightGram: 500, priceInr: 74900, stock: 5, sku: "JM-MTM-500" },
+      { weightGram: 100, priceInr: 5000, stock: 68, sku: "JM-SCH-100" },
+      { weightGram: 1000, priceInr: 48000, stock: 24, sku: "JM-SCH-1000" },
+    ],
+  },
+  {
+    name: "Kashmiri Chili Powder",
+    slug: "kashmiri-chili-powder",
+    categorySlug: "ground-spices",
+    description:
+      "Vibrant crimson Kashmiri chillies with gentle smoky warmth and 100% natural colour—zero synthetic red dye.",
+    ingredients: "100% Stemless Kashmiri Red Chillies",
+    usageTips: "Bloom gently in warm ghee or oil for butter paneer, rogan josh, and tandoori.",
+    shelfLife: "12 months from packaging",
+    origin: "Pampore, Kashmir",
+    imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
+    isFeatured: true,
+    variants: [
+      { weightGram: 100, priceInr: 10000, stock: 58, sku: "JM-KCH-100" },
+      { weightGram: 1000, priceInr: 98000, stock: 18, sku: "JM-KCH-1000" },
     ],
   },
 ];
 
 async function main() {
-  console.log("Seeding Jaydhan Masale database...");
+  console.log("Seeding Jaydhan Masale database with 15 products...");
 
   // Temporary development credentials only.
   // Change these credentials and enforce a strong password policy before going live.
@@ -462,7 +376,6 @@ async function main() {
     },
   });
 
-  // Seed default address for Aryan if none exists
   const existingAddress = await prisma.address.findFirst({
     where: { userId: aryan.id },
   });
@@ -482,7 +395,6 @@ async function main() {
     });
   }
 
-  // Upsert store settings
   await prisma.storeSetting.upsert({
     where: { id: "default" },
     update: {},
@@ -498,7 +410,7 @@ async function main() {
     },
   });
 
-  // Upsert 5 categories
+  // Upsert the 4 active categories
   const categoryMap = new Map<string, string>();
   for (const cat of CATEGORIES) {
     const record = await prisma.category.upsert({
@@ -514,7 +426,32 @@ async function main() {
     categoryMap.set(cat.slug, record.id);
   }
 
-  // Upsert 18 active products and their weight variants
+  // Remove unwanted old products (or deactivate if referenced by existing OrderItems)
+  const targetSlugs = PRODUCTS.map((p) => p.slug);
+  const unwantedProducts = await prisma.product.findMany({
+    where: { slug: { notIn: targetSlugs } },
+    include: {
+      variants: {
+        include: {
+          _count: { select: { orderItems: true } },
+        },
+      },
+    },
+  });
+
+  for (const oldProduct of unwantedProducts) {
+    const hasOrders = oldProduct.variants.some((v) => v._count.orderItems > 0);
+    if (hasOrders) {
+      await prisma.product.update({
+        where: { id: oldProduct.id },
+        data: { isActive: false, isFeatured: false },
+      });
+    } else {
+      await prisma.product.delete({ where: { id: oldProduct.id } });
+    }
+  }
+
+  // Upsert the 15 products and keep only their 100g & 1kg variants
   for (const item of PRODUCTS) {
     const categoryId = categoryMap.get(item.categorySlug);
     if (!categoryId) {
@@ -550,6 +487,15 @@ async function main() {
       },
     });
 
+    const targetWeights = item.variants.map((v) => v.weightGram);
+    await prisma.productVariant.deleteMany({
+      where: {
+        productId: product.id,
+        weightGram: { notIn: targetWeights },
+        orderItems: { none: {} },
+      },
+    });
+
     for (const variant of item.variants) {
       await prisma.productVariant.upsert({
         where: {
@@ -574,8 +520,16 @@ async function main() {
     }
   }
 
+  // Clean up old unused categories with 0 products
+  await prisma.category.deleteMany({
+    where: {
+      slug: { notIn: CATEGORIES.map((c) => c.slug) },
+      products: { none: {} },
+    },
+  });
+
   console.log(
-    `Seeded ${CATEGORIES.length} categories, ${PRODUCTS.length} active masale, and demo accounts (aryan / admin).`
+    `Seeded ${CATEGORIES.length} categories, ${PRODUCTS.length} active masale (100g & 1kg), and demo accounts.`
   );
 }
 

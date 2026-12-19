@@ -39,7 +39,7 @@ interface ShopCatalogClientProps {
   };
 }
 
-const WEIGHT_OPTIONS = [50, 100, 250, 500];
+const WEIGHT_OPTIONS = [100, 1000];
 
 export function ShopCatalogClient({
   categories,

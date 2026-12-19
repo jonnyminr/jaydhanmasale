@@ -92,7 +92,23 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
                 <li>
                   <Link href="/shop" className="transition-colors hover:text-turmeric-300">
-                    All Masale (18)
+                    All Masale (15)
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/shop?category=maharashtrian-special"
+                    className="transition-colors hover:text-turmeric-300"
+                  >
+                    Maharashtrian Special
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/shop?category=non-veg-biryani"
+                    className="transition-colors hover:text-turmeric-300"
+                  >
+                    Non-Veg &amp; Biryani
                   </Link>
                 </li>
                 <li>
@@ -101,22 +117,6 @@ export function Footer() {
                     className="transition-colors hover:text-turmeric-300"
                   >
                     Ground Spices
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/shop?category=blended-masale"
-                    className="transition-colors hover:text-turmeric-300"
-                  >
-                    Blended Masale
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/shop?category=whole-spices"
-                    className="transition-colors hover:text-turmeric-300"
-                  >
-                    Whole Spices
                   </Link>
                 </li>
                 <li>

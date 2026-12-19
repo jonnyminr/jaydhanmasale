@@ -194,7 +194,7 @@ export function LandingNavbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-xl px-3 py-2.5 text-sm font-semibold text-chili-600 hover:bg-sand-100"
             >
-              Browse All 18 Masale
+              Browse All 15 Masale
             </Link>
             {isLoggedIn ? (
               <div className="mt-2 flex items-center justify-between border-t border-sand-200 pt-3">
