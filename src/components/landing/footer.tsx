@@ -5,9 +5,64 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { siteConfig } from "@/config/site";
 
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
     <footer className="border-t border-cinnamon-500/20 bg-cinnamon-700 text-cream-200">
-      <div className="bg-spice-pattern-light">
+      {/* Compact Mobile Footer matching mockup */}
+      <div className="px-5 py-9 sm:hidden">
+        <h2 className="font-serif text-2xl font-bold text-cream-100">
+          {siteConfig.name}
+        </h2>
+        <p className="mt-1 text-xs text-cream-200/80">
+          Est. {siteConfig.establishedYear} &bull; Pure Masale
+        </p>
+        <p className="mt-0.5 text-xs text-cream-200/80">
+          FSSAI Lic. No. {siteConfig.fssaiNumber}
+        </p>
+
+        <p className="mt-4 text-xs leading-relaxed text-cream-200/80">
+          {siteConfig.address.line1}, {siteConfig.address.city},{" "}
+          {siteConfig.address.state} - {siteConfig.address.pincode}
+          <br />
+          {siteConfig.supportPhone} &bull; {siteConfig.supportEmail}
+        </p>
+
+        <nav
+          aria-label="Footer policies"
+          className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-cream-100"
+        >
+          <Link href="/policies/shipping" className="hover:text-turmeric-300">
+            Shipping
+          </Link>
+          <span aria-hidden="true">&bull;</span>
+          <Link href="/policies/refunds" className="hover:text-turmeric-300">
+            Refunds
+          </Link>
+          <span aria-hidden="true">&bull;</span>
+          <Link href="/policies/privacy" className="hover:text-turmeric-300">
+            Privacy
+          </Link>
+          <span aria-hidden="true">&bull;</span>
+          <Link href="/policies/terms" className="hover:text-turmeric-300">
+            Terms
+          </Link>
+          <span aria-hidden="true">&bull;</span>
+          <Link href="/contact" className="hover:text-turmeric-300">
+            Contact
+          </Link>
+        </nav>
+
+        <div className="mt-5 border-t border-cream-100/15 pt-4 text-[11px] leading-relaxed text-cream-200/70">
+          <p>Secured by Razorpay &bull; UPI &bull; RuPay &bull; Cards &bull; NetBanking</p>
+          <p className="mt-1">
+            &copy; {year} {siteConfig.name}. All rights reserved.
+          </p>
+        </div>
+      </div>
+
+      {/* Tablet & Desktop Rich Footer */}
+      <div className="hidden bg-spice-pattern-light sm:block">
         <div className="container py-14 md:py-16">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
             {/* Brand & Trust */}
@@ -159,7 +214,7 @@ export function Footer() {
           {/* Bottom bar with payment trust signals */}
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-cream-100/15 pt-6 text-xs text-cream-200/70 sm:flex-row sm:items-center">
             <p>
-              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+              &copy; {year} {siteConfig.name}. All rights reserved.
             </p>
 
             <div className="flex flex-wrap items-center gap-2">

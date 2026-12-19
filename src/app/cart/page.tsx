@@ -4,6 +4,8 @@ import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Your Spice Bag",
   description: "Review your selected spice weight packs and India Post shipping estimate.",

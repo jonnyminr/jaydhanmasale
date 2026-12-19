@@ -74,20 +74,20 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand-300 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-warm">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand-300 bg-card p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-warm sm:p-0">
       <Link
         href={`/products/${product.slug}`}
-        className="relative aspect-[4/5] w-full overflow-hidden bg-sand-100"
+        className="relative aspect-square w-full overflow-hidden rounded-xl bg-sand-100 sm:aspect-[4/5] sm:rounded-none"
       >
         <SpiceImage
           src={product.imageUrl}
           alt={`${product.name} — ${product.origin || product.category.name}`}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          sizes="(max-width: 640px) 48vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-2 top-2 hidden flex-wrap gap-1.5 sm:left-3 sm:top-3 sm:flex">
           {product.isFeatured && (
             <Badge variant="turmeric" className="shadow-sm">
               Signature
@@ -106,31 +106,31 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2 text-xs text-cinnamon-400">
+      <div className="flex flex-1 flex-col pt-2.5 sm:p-5">
+        <div className="flex items-center justify-between gap-2 text-[10px] text-cinnamon-400 sm:text-xs">
           <span className="font-medium uppercase tracking-wider">
             {product.category.name}
           </span>
           {product.origin && (
-            <span className="truncate">{product.origin}</span>
+            <span className="hidden truncate sm:inline">{product.origin}</span>
           )}
         </div>
 
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1.5 font-serif text-xl font-semibold text-cinnamon-700 transition-colors group-hover:text-chili-500"
+          className="mt-1 font-serif text-sm font-bold leading-snug text-cinnamon-700 transition-colors group-hover:text-chili-500 sm:mt-1.5 sm:text-xl sm:font-semibold"
         >
           {product.name}
         </Link>
 
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-cinnamon-500">
+        <p className="mt-1.5 hidden line-clamp-2 text-sm leading-relaxed text-cinnamon-500 sm:block">
           {product.description}
         </p>
 
         {/* Interactive weight selector */}
-        <div className="mt-4">
+        <div className="mt-2.5 sm:mt-4">
           <span className="sr-only">Choose pack weight</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1 sm:gap-1.5">
             {product.variants.map((variant) => {
               const selected = variant.id === activeVariant?.id;
               const depleted = variant.stock <= 0;
@@ -141,7 +141,7 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
                   onClick={() => setSelectedVariantId(variant.id)}
                   aria-pressed={selected}
                   className={cn(
-                    "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                    "rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs",
                     selected
                       ? "border-cinnamon-700 bg-cinnamon-700 text-cream-50"
                       : "border-sand-300 bg-cream-100 text-cinnamon-700 hover:border-turmeric-400 hover:bg-turmeric-50",
@@ -155,12 +155,12 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
           </div>
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-sand-200 pt-4">
-          <div className="pt-1">
-            <span className="block text-[11px] uppercase tracking-wider text-cinnamon-400">
+        <div className="mt-auto flex flex-col gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-sand-200 sm:pt-4">
+          <div className="sm:pt-1">
+            <span className="hidden text-[11px] uppercase tracking-wider text-cinnamon-400 sm:block">
               {activeVariant ? formatWeight(activeVariant.weightGram) : ""} Pack
             </span>
-            <span className="font-serif text-lg font-bold text-cinnamon-700">
+            <span className="font-serif text-base font-bold text-chili-500 sm:text-lg sm:text-cinnamon-700">
               {activeVariant ? formatInr(activeVariant.priceInr) : "—"}
             </span>
           </div>
@@ -171,7 +171,7 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
             disabled={isOutOfStock}
             onClick={handleQuickAdd}
             variant={justAdded ? "cardamom" : "default"}
-            className="mt-1 shrink-0"
+            className="w-full shrink-0 sm:mt-1 sm:w-auto"
           >
             {justAdded ? (
               <>

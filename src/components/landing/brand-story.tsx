@@ -5,12 +5,66 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 
+const MOBILE_PILLARS = [
+  {
+    num: "1",
+    title: "Single-harvest sourcing",
+    text: "Every batch tracks back to one harvest.",
+  },
+  {
+    num: "2",
+    title: "Cold-milled precision",
+    text: "Low-temperature stone grinding keeps the oils.",
+  },
+  {
+    num: "3",
+    title: "Honest kitchen sizes",
+    text: "50g to 500g nitrogen-flushed zip pouches.",
+  },
+];
+
 export function BrandStorySection() {
   return (
-    <section id="story" className="py-16 md:py-24">
-      <div className="container">
+    <section id="story" className="sm:py-16 md:py-24">
+      {/* Mobile full-bleed dark cinnamon block matching mockup */}
+      <div className="bg-cinnamon-700 px-5 py-10 text-cream-100 sm:hidden">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-turmeric-400">
+          Our Heritage Since {siteConfig.establishedYear}
+        </p>
+        <h2 className="mt-2 font-serif text-[1.65rem] font-bold leading-snug text-cream-100">
+          Great spices should smell like a kitchen, not a warehouse.
+        </h2>
+
+        <ol className="mt-6 space-y-4">
+          {MOBILE_PILLARS.map((item) => (
+            <li key={item.num} className="flex items-start gap-3.5">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-turmeric-500 text-xs font-bold text-cinnamon-700">
+                {item.num}
+              </span>
+              <div>
+                <h3 className="font-sans text-sm font-bold text-cream-100">
+                  {item.title}
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-cream-200/80">
+                  {item.text}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <Link
+          href="/shop"
+          className="mt-6 inline-block text-sm font-semibold text-turmeric-400 underline underline-offset-4"
+        >
+          Explore our craft
+        </Link>
+      </div>
+
+      {/* Desktop & Tablet rounded showcase */}
+      <div className="container hidden sm:block">
         <div className="overflow-hidden rounded-2xl border border-cinnamon-500/20 bg-cinnamon-700 text-cream-100 shadow-warm-lg">
-          <div className="grid items-center gap-8 bg-spice-pattern-light p-8 sm:p-12 lg:grid-cols-12 lg:p-16">
+          <div className="grid items-center gap-8 bg-spice-pattern-light p-10 lg:grid-cols-12 lg:p-16">
             <FadeIn className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-turmeric-400">
                 Our Heritage Since {siteConfig.establishedYear}
@@ -31,7 +85,7 @@ export function BrandStorySection() {
               </p>
 
               <div className="mt-8">
-                <Button asChild variant="turmeric" size="lg" data-auth-gate="true">
+                <Button asChild variant="turmeric" size="lg">
                   <Link href="/shop">
                     Explore Our Craft
                     <ArrowRight className="h-4 w-4" />

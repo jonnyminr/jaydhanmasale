@@ -224,18 +224,30 @@ export async function getActiveProductBySlug(slug: string) {
 
 export const getStoreShippingConfig = unstable_cache(
   async () => {
-    const setting = await db.storeSetting.findUnique({
-      where: { id: "default" },
-    });
-    return {
-      storeName: setting?.storeName ?? "Jaydhan Masale",
-      fssaiNumber: setting?.fssaiNumber ?? "11524000000000",
-      supportEmail: setting?.supportEmail ?? "namaste@jaydhanmasale.in",
-      supportPhone: setting?.supportPhone ?? "+91 98200 00000",
-      freeShippingAbovePaise: setting?.freeShippingAbovePaise ?? 99900,
-      baseShippingPaise: setting?.baseShippingPaise ?? 5500,
-      per500gAdditionalPaise: setting?.per500gAdditionalPaise ?? 2500,
-    };
+    try {
+      const setting = await db.storeSetting.findUnique({
+        where: { id: "default" },
+      });
+      return {
+        storeName: setting?.storeName ?? "Jaydhan Masale",
+        fssaiNumber: setting?.fssaiNumber ?? "11524000000000",
+        supportEmail: setting?.supportEmail ?? "namaste@jaydhanmasale.in",
+        supportPhone: setting?.supportPhone ?? "+91 98200 00000",
+        freeShippingAbovePaise: setting?.freeShippingAbovePaise ?? 99900,
+        baseShippingPaise: setting?.baseShippingPaise ?? 5500,
+        per500gAdditionalPaise: setting?.per500gAdditionalPaise ?? 2500,
+      };
+    } catch {
+      return {
+        storeName: "Jaydhan Masale",
+        fssaiNumber: "11524000000000",
+        supportEmail: "namaste@jaydhanmasale.in",
+        supportPhone: "+91 98200 00000",
+        freeShippingAbovePaise: 99900,
+        baseShippingPaise: 5500,
+        per500gAdditionalPaise: 2500,
+      };
+    }
   },
   ["store-settings"],
   { revalidate: 60, tags: ["settings"] }

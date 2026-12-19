@@ -12,23 +12,27 @@ import { formatInr, formatWeight } from "@/lib/format";
 
 export function FeaturedProductsSection() {
   return (
-    <section id="featured" className="py-16 md:py-24">
+    <section id="featured" className="py-10 sm:py-16 md:py-24">
       <div className="container">
         <FadeIn className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-chili-500 sm:text-xs">
               Signature Pantry Staples
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
-              Featured Masale From This Week&apos;s Grind
+            <h2 className="mt-1.5 font-serif text-2xl font-bold leading-snug text-cinnamon-700 sm:mt-2 sm:text-4xl">
+              Featured masale from this week&apos;s grind
             </h2>
-            <p className="mt-3 text-base text-cinnamon-500">
+            <p className="mt-2 hidden text-base text-cinnamon-500 sm:block">
               Launching with 18 foundational Indian spices—single-origin powders, whole
               aromatics, and slow-roasted family blends.
             </p>
           </div>
 
-          <Button asChild variant="outline" data-auth-gate="true" className="w-fit shrink-0">
+          <Button
+            asChild
+            variant="outline"
+            className="hidden w-fit shrink-0 sm:inline-flex"
+          >
             <Link href="/shop">
               Browse all 18 masale
               <ArrowRight className="h-4 w-4" />
@@ -36,51 +40,57 @@ export function FeaturedProductsSection() {
           </Button>
         </FadeIn>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* 2-column compact grid on mobile (4 cards), 3-column full grid on sm/lg (6 cards) */}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 lg:grid-cols-3">
           {siteConfig.featuredProducts.map((product, index) => (
-            <FadeIn key={product.slug} delay={index * 0.05}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand-300 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-warm">
+            <FadeIn
+              key={product.slug}
+              delay={index * 0.04}
+              className={index >= 4 ? "hidden sm:block" : undefined}
+            >
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand-300 bg-card p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-warm sm:p-0">
                 <Link
                   href={`/products/${product.slug}`}
-                  data-auth-gate="true"
-                  className="relative aspect-[4/5] w-full overflow-hidden bg-sand-100"
+                  className="relative aspect-square w-full overflow-hidden rounded-xl bg-sand-100 sm:aspect-[4/5] sm:rounded-none"
                 >
                   <Image
                     src={product.image}
                     alt={`${product.name} — ${product.origin}`}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 48vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
+                  <div className="absolute left-3 top-3 hidden sm:flex">
                     <Badge variant="turmeric" className="shadow-sm">
                       {product.badge}
                     </Badge>
                   </div>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-cinnamon-400">
+                <div className="flex flex-1 flex-col pt-2.5 sm:p-5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-cinnamon-400 sm:text-xs">
                     <span className="font-medium uppercase tracking-wider">
                       {product.category}
                     </span>
-                    <span>{product.origin}</span>
+                    <span className="hidden sm:inline">{product.origin}</span>
                   </div>
 
                   <Link
                     href={`/products/${product.slug}`}
-                    data-auth-gate="true"
-                    className="mt-1.5 font-serif text-xl font-semibold text-cinnamon-700 transition-colors group-hover:text-chili-500"
+                    className="mt-1 font-serif text-sm font-bold leading-snug text-cinnamon-700 transition-colors group-hover:text-chili-500 sm:mt-1.5 sm:text-xl sm:font-semibold"
                   >
                     {product.name}
                   </Link>
 
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-cinnamon-500">
+                  <p className="mt-2 hidden line-clamp-2 text-sm leading-relaxed text-cinnamon-500 sm:block">
                     {product.shortNote}
                   </p>
 
-                  {/* Weight pills */}
-                  <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Available pack sizes">
+                  {/* Weight pills on sm+ */}
+                  <div
+                    className="mt-4 hidden flex-wrap gap-1.5 sm:flex"
+                    aria-label="Available pack sizes"
+                  >
                     {product.weights.map((weight) => (
                       <span
                         key={weight}
@@ -91,7 +101,21 @@ export function FeaturedProductsSection() {
                     ))}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-sand-200 pt-4">
+                  {/* Mobile compact price + button */}
+                  <div className="mt-auto pt-2 sm:hidden">
+                    <p className="text-xs font-semibold text-chili-500">
+                      From {formatInr(product.pricePaise)}
+                    </p>
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-xl border border-cinnamon-400/50 bg-cream-50 text-xs font-semibold text-cinnamon-700 transition-colors hover:bg-sand-100"
+                    >
+                      Select weight
+                    </Link>
+                  </div>
+
+                  {/* Desktop price + button */}
+                  <div className="mt-5 hidden items-center justify-between border-t border-sand-200 pt-4 sm:flex">
                     <div>
                       <span className="block text-[11px] uppercase tracking-wider text-cinnamon-400">
                         Starts at
@@ -105,7 +129,6 @@ export function FeaturedProductsSection() {
                       asChild
                       size="sm"
                       variant="secondary"
-                      data-auth-gate="true"
                       className="hover:bg-chili-500 hover:text-cream-50"
                     >
                       <Link href={`/products/${product.slug}`}>
@@ -118,6 +141,19 @@ export function FeaturedProductsSection() {
               </article>
             </FadeIn>
           ))}
+        </div>
+
+        {/* Mobile bottom full-width dark CTA */}
+        <div className="mt-6 text-center sm:hidden">
+          <Link
+            href="/shop"
+            className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-cinnamon-700 px-6 text-sm font-semibold text-cream-50 shadow-sm transition-colors hover:bg-cinnamon-600"
+          >
+            Browse all 18 masale
+          </Link>
+          <p className="mt-2.5 text-xs text-cinnamon-400">
+            Showing 4 of 18 launch spices
+          </p>
         </div>
       </div>
     </section>

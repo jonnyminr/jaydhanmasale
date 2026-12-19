@@ -6,33 +6,60 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
+
+const MOBILE_TILE_BG: Record<string, string> = {
+  "ground-spices": "bg-turmeric-100/80 border-turmeric-200/70",
+  "blended-masale": "bg-chili-50 border-chili-100",
+  "whole-spices": "bg-cardamom-50 border-cardamom-100",
+  "regional-mixes": "bg-sand-200/80 border-sand-300",
+};
 
 export function CategoriesSection() {
   return (
     <section
       id="categories"
-      className="border-y border-sand-300/80 bg-sand-100/70 py-16 md:py-24"
+      className="border-t border-sand-300/70 bg-cream-100 py-10 sm:border-y sm:bg-sand-100/70 sm:py-16 md:py-24"
     >
       <div className="container">
-        <FadeIn className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cardamom-600">
+        <FadeIn className="max-w-2xl sm:mx-auto sm:text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-chili-500 sm:text-xs sm:text-cardamom-600">
             Curated Spice Pantry
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
-            Shop by Spice Craft
+          <h2 className="mt-1.5 font-serif text-2xl font-bold text-cinnamon-700 sm:mt-2 sm:text-4xl">
+            Shop by spice craft
           </h2>
-          <p className="mt-3 text-base text-cinnamon-500">
+          <p className="mt-3 hidden text-base text-cinnamon-500 sm:block">
             Whether you temper whole cumin in hot ghee or finish a curry with freshly
             milled garam masala, every jar starts at the harvest.
           </p>
         </FadeIn>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Mobile 2x2 tinted compact category tiles */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:hidden">
+          {siteConfig.featuredCategories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/shop?category=${cat.slug}`}
+              className={cn(
+                "flex min-h-[116px] flex-col justify-between rounded-2xl border p-4 transition-transform active:scale-[0.98]",
+                MOBILE_TILE_BG[cat.slug] ?? "bg-sand-100 border-sand-300"
+              )}
+            >
+              <h3 className="font-serif text-base font-semibold leading-snug text-cinnamon-700">
+                {cat.name}
+              </h3>
+              <span className="text-xs text-cinnamon-500">{cat.count}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet image cards */}
+        <div className="mt-10 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {siteConfig.featuredCategories.map((cat, idx) => (
             <FadeIn key={cat.slug} delay={idx * 0.06}>
               <Link
                 href={`/shop?category=${cat.slug}`}
-                data-auth-gate="true"
                 className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-sand-300 bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-turmeric-400 hover:shadow-warm"
               >
                 <div>
@@ -41,7 +68,7 @@ export function CategoriesSection() {
                       src={cat.image}
                       alt={cat.name}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      sizes="(max-width: 1024px) 50vw, 25vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
