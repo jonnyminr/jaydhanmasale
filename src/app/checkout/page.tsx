@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const session = await auth();
   if (!session?.user) {
-    redirect("/?login=1&callbackUrl=/checkout");
+    redirect("/cart?login=1&callbackUrl=/checkout");
   }
 
   const [addresses, shippingConfig] = await Promise.all([

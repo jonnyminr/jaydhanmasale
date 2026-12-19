@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 interface OpenModalOptions {
   callbackUrl?: string | null;
@@ -18,6 +19,8 @@ interface AuthModalContextValue {
 const AuthModalContext = React.createContext<AuthModalContextValue | null>(null);
 
 export function AuthModalProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = React.useState(false);
   const [callbackUrl, setCallbackUrl] = React.useState<string | null>(null);
   const [fromRedirect, setFromRedirect] = React.useState(false);
@@ -33,9 +36,9 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
     setCallbackUrl(null);
     setFromRedirect(false);
     if (typeof window !== "undefined" && window.location.search.includes("login=1")) {
-      window.history.replaceState(null, "", window.location.pathname);
+      router.replace(pathname, { scroll: false });
     }
-  }, []);
+  }, [pathname, router]);
 
   const value = React.useMemo(
     () => ({

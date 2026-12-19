@@ -10,14 +10,22 @@ function AuthQuerySync() {
   const searchParams = useSearchParams();
   const { status } = useSession();
   const { openModal } = useAuthModal();
+  const openedForQueryRef = React.useRef<string | null>(null);
+
+  const loginParam = searchParams.get("login");
+  const callbackParam = searchParams.get("callbackUrl");
 
   React.useEffect(() => {
     if (status === "authenticated") return;
-    if (searchParams.get("login") === "1") {
-      const callbackUrl = searchParams.get("callbackUrl");
-      openModal({ callbackUrl, fromRedirect: true });
+    if (loginParam === "1") {
+      const key = `${loginParam}:${callbackParam ?? ""}`;
+      if (openedForQueryRef.current === key) return;
+      openedForQueryRef.current = key;
+      openModal({ callbackUrl: callbackParam, fromRedirect: true });
+    } else {
+      openedForQueryRef.current = null;
     }
-  }, [searchParams, status, openModal]);
+  }, [loginParam, callbackParam, status, openModal]);
 
   return null;
 }
