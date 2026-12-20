@@ -11,10 +11,8 @@ export function Footer() {
     <footer className="border-t border-cinnamon-500/20 bg-cinnamon-700 text-cream-200">
       {/* Compact Mobile Footer matching mockup */}
       <div className="px-5 py-9 sm:hidden">
-        <h2 className="font-serif text-2xl font-bold text-cream-100">
-          {siteConfig.name}
-        </h2>
-        <p className="mt-1 text-xs text-cream-200/80">
+        <BrandLogo variant="light" size="sm" />
+        <p className="mt-3 text-xs text-cream-200/80">
           Est. {siteConfig.establishedYear} &bull; Pure Masale
         </p>
         <p className="mt-0.5 text-xs text-cream-200/80">

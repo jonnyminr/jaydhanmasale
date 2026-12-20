@@ -77,14 +77,10 @@ export function LandingNavbar() {
 
         <Link
           href="/"
-          className="flex flex-col items-center text-center leading-none"
+          aria-label="Go to Jaydhan Masale home page"
+          className="flex items-center justify-center rounded-xl focus-visible:outline-none"
         >
-          <span className="font-serif text-xl font-bold tracking-tight text-cinnamon-700">
-            {siteConfig.name}
-          </span>
-          <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.2em] text-cinnamon-400">
-            Est. {siteConfig.establishedYear} &bull; Pure Masale
-          </span>
+          <BrandLogo size="sm" />
         </Link>
 
         <div className="flex items-center gap-1">
