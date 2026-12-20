@@ -136,12 +136,12 @@ export function HeroSection() {
           </dl>
         </motion.div>
 
-        {/* Visual Showcase */}
+        {/* Visual Showcase (hidden on mobile layout) */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto w-full lg:col-span-5"
+          className="relative mx-auto hidden w-full sm:block lg:col-span-5"
         >
           <div className="relative overflow-hidden rounded-2xl border border-sand-300 bg-cream-50 p-2 shadow-warm sm:p-3 lg:shadow-warm-lg">
             <div className="relative aspect-[10/11] w-full overflow-hidden rounded-xl bg-turmeric-100/70">
