@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, Package, Truck } from "lucide-react";
 import { auth } from "@/auth";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatInr, formatWeight } from "@/lib/format";
+import { formatDateLocalized, formatInr, formatWeight } from "@/lib/format";
 import { db } from "@/server/db";
 
-export const metadata: Metadata = {
-  title: "My Orders",
-  description: "View your Jaydhan Masale order history, India Post tracking, and GST invoices.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("orders");
+  return {
+    title: t("title"),
+    description: t("subtitle"),
+  };
+}
 
 export default async function OrdersPage() {
-  const session = await auth();
+  const [session, locale, t] = await Promise.all([
+    auth(),
+    getLocale(),
+    getTranslations("orders"),
+  ]);
   if (!session?.user) {
     redirect("/?login=1&callbackUrl=/orders");
   }
@@ -35,28 +43,23 @@ export default async function OrdersPage() {
       <main className="container max-w-5xl flex-1 py-8 md:py-12">
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
-            Order History
+            {t("eyebrow")}
           </p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
-            My Orders
+            {t("title")}
           </h1>
-          <p className="mt-1 text-sm text-cinnamon-500">
-            Track your India Post parcels and download GST invoices.
-          </p>
+          <p className="mt-1 text-sm text-cinnamon-500">{t("subtitle")}</p>
         </div>
 
         {orders.length === 0 ? (
           <div className="rounded-2xl border border-sand-300 bg-card p-12 text-center shadow-sm">
             <Package className="mx-auto h-10 w-10 text-cinnamon-400" />
             <h2 className="mt-4 font-serif text-2xl font-bold text-cinnamon-700">
-              No Orders Yet
+              {t("emptyTitle")}
             </h2>
-            <p className="mt-2 text-sm text-cinnamon-500">
-              Your confirmed spice orders and India Post tracking numbers will
-              appear here.
-            </p>
+            <p className="mt-2 text-sm text-cinnamon-500">{t("emptyDesc")}</p>
             <Button asChild className="mt-6">
-              <Link href="/shop">Shop Masale</Link>
+              <Link href="/shop">{t("shopBtn")}</Link>
             </Button>
           </div>
         ) : (
@@ -75,12 +78,13 @@ export default async function OrdersPage() {
                       variant={
                         order.status === "CANCELLED"
                           ? "chili"
-                          : order.status === "DELIVERED" || order.status === "PAID"
+                          : order.status === "DELIVERED" ||
+                              order.status === "PAID"
                             ? "cardamom"
                             : "turmeric"
                       }
                     >
-                      {order.status.replace(/_/g, " ")}
+                      {t(`statuses.${order.status}`)}
                     </Badge>
                     {order.trackingNumber && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-sand-300 bg-cream-100 px-2.5 py-0.5 text-xs font-medium text-cinnamon-600">
@@ -91,14 +95,11 @@ export default async function OrdersPage() {
                   </div>
 
                   <p className="text-xs text-cinnamon-500">
-                    Placed{" "}
-                    {new Date(order.createdAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
+                    {t("placedLine", {
+                      date: formatDateLocalized(order.createdAt, locale),
+                      count: order.items.length,
+                      weight: formatWeight(order.totalWeightGram, locale),
                     })}{" "}
-                    &bull; {order.items.length} item(s) &bull;{" "}
-                    {formatWeight(order.totalWeightGram)} &bull; Total{" "}
                     <strong className="text-cinnamon-700">
                       {formatInr(order.total)}
                     </strong>
@@ -108,7 +109,7 @@ export default async function OrdersPage() {
                     {order.items
                       .map(
                         (i) =>
-                          `${i.productNameSnapshot} (${formatWeight(i.weightGramSnapshot)} × ${i.quantity})`
+                          `${i.productNameSnapshot} (${formatWeight(i.weightGramSnapshot, locale)} × ${i.quantity})`
                       )
                       .join(", ")}
                   </p>
@@ -116,7 +117,7 @@ export default async function OrdersPage() {
 
                 <Button asChild variant="outline" size="sm" className="shrink-0">
                   <Link href={`/orders/${order.id}`}>
-                    View Order &amp; Invoice
+                    {t("viewOrderInvoice")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>

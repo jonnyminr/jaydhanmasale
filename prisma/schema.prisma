@@ -38,6 +38,7 @@ model User {
   phone        String    @unique
   passwordHash String
   role         Role      @default(CUSTOMER)
+  locale       String    @default("en")
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -80,38 +81,54 @@ model Address {
 }
 
 model Category {
-  id          String    @id @default(cuid())
-  name        String
-  slug        String    @unique
-  description String?
-  imageUrl    String?
-  sortOrder   Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  name          String
+  nameHi        String?
+  nameMr        String?
+  slug          String    @unique
+  description   String?
+  descriptionHi String?
+  descriptionMr String?
+  imageUrl      String?
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  products    Product[]
+  products      Product[]
 
   @@index([slug])
 }
 
 model Product {
-  id          String           @id @default(cuid())
-  name        String
-  slug        String           @unique
-  description String
-  ingredients String
-  usageTips   String?
-  shelfLife   String?          @default("12 months from packaging")
-  origin      String?
-  imageUrl    String
-  categoryId  String
-  isActive    Boolean          @default(true)
-  isFeatured  Boolean          @default(false)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id            String           @id @default(cuid())
+  name          String
+  nameHi        String?
+  nameMr        String?
+  slug          String           @unique
+  description   String
+  descriptionHi String?
+  descriptionMr String?
+  ingredients   String
+  ingredientsHi String?
+  ingredientsMr String?
+  usageTips     String?
+  usageTipsHi   String?
+  usageTipsMr   String?
+  shelfLife     String?          @default("12 months from packaging")
+  shelfLifeHi   String?
+  shelfLifeMr   String?
+  origin        String?
+  originHi      String?
+  originMr      String?
+  imageUrl      String
+  categoryId    String
+  isActive      Boolean          @default(true)
+  isFeatured    Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
-  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  variants    ProductVariant[]
+  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants      ProductVariant[]
 
   @@index([slug])
   @@index([categoryId])

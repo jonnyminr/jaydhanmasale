@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { MotionProvider } from "@/components/motion/fade-in";
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteConfig } from "@/config/site";
+import { sansDev, serifDev } from "@/lib/fonts";
 import { getOptionalSession } from "@/lib/session";
 import "./globals.css";
 
@@ -57,28 +60,34 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getOptionalSession();
+  const [session, locale, messages] = await Promise.all([
+    getOptionalSession(),
+    getLocale(),
+    getMessages(),
+  ]);
 
   return (
     <html
-      lang="en"
-      className={`${playfair.variable} ${dmSans.variable}`}
+      lang={locale}
+      className={`${playfair.variable} ${dmSans.variable} ${sansDev.variable} ${serifDev.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background font-sans text-foreground selection:bg-turmeric-200 selection:text-cinnamon-700">
-        <AppProviders session={session}>
-          <MotionProvider>
-            {children}
-            <Toaster
-              position="bottom-right"
-              richColors
-              toastOptions={{
-                className:
-                  "rounded-xl border border-sand-300 bg-cream-50 text-cinnamon-700 shadow-warm",
-              }}
-            />
-          </MotionProvider>
-        </AppProviders>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <AppProviders session={session}>
+            <MotionProvider>
+              {children}
+              <Toaster
+                position="bottom-right"
+                richColors
+                toastOptions={{
+                  className:
+                    "rounded-xl border border-sand-300 bg-cream-50 text-cinnamon-700 shadow-warm",
+                }}
+              />
+            </MotionProvider>
+          </AppProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

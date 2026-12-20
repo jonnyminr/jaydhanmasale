@@ -1,42 +1,35 @@
 import * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight, Flame, Leaf, Scale } from "lucide-react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 
-const MOBILE_PILLARS = [
-  {
-    num: "1",
-    title: "Single-harvest sourcing",
-    text: "Every batch tracks back to one harvest.",
-  },
-  {
-    num: "2",
-    title: "Cold-milled precision",
-    text: "Low-temperature stone grinding keeps the oils.",
-  },
-  {
-    num: "3",
-    title: "Honest kitchen sizes",
-    text: "100g & 1kg nitrogen-flushed zip pouches.",
-  },
-];
+export async function BrandStorySection() {
+  const [t, tCommon] = await Promise.all([
+    getTranslations("story"),
+    getTranslations("common"),
+  ]);
 
-export function BrandStorySection() {
+  const mobilePillars = [
+    { num: "1", title: t("pillars.p1Title"), text: t("pillars.p1Mobile") },
+    { num: "2", title: t("pillars.p2Title"), text: t("pillars.p2Mobile") },
+    { num: "3", title: t("pillars.p3Title"), text: t("pillars.p3Mobile") },
+  ];
+
   return (
     <section id="story" className="sm:py-16 md:py-24">
-      {/* Mobile full-bleed dark cinnamon block matching mockup */}
       <div className="bg-cinnamon-700 px-5 py-10 text-cream-100 sm:hidden">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-turmeric-400">
-          Our Heritage Since {siteConfig.establishedYear}
+          {t("eyebrow", { year: siteConfig.establishedYear })}
         </p>
         <h2 className="mt-2 font-serif text-[1.65rem] font-bold leading-snug text-cream-100">
-          Great spices should smell like a kitchen, not a warehouse.
+          {t("mobileTitle")}
         </h2>
 
         <ol className="mt-6 space-y-4">
-          {MOBILE_PILLARS.map((item) => (
+          {mobilePillars.map((item) => (
             <li key={item.num} className="flex items-start gap-3.5">
               <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-turmeric-500 text-xs font-bold text-cinnamon-700">
                 {item.num}
@@ -57,37 +50,31 @@ export function BrandStorySection() {
           href="/shop"
           className="mt-6 inline-block text-sm font-semibold text-turmeric-400 underline underline-offset-4"
         >
-          Explore our craft
+          {t("mobileCta")}
         </Link>
       </div>
 
-      {/* Desktop & Tablet rounded showcase */}
       <div className="container hidden sm:block">
         <div className="overflow-hidden rounded-2xl border border-cinnamon-500/20 bg-cinnamon-700 text-cream-100 shadow-warm-lg">
           <div className="grid items-center gap-8 bg-spice-pattern-light p-10 lg:grid-cols-12 lg:p-16">
             <FadeIn className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-turmeric-400">
-                Our Heritage Since {siteConfig.establishedYear}
+                {t("eyebrow", { year: siteConfig.establishedYear })}
               </p>
               <h2 className="mt-3 font-serif text-3xl font-bold leading-snug text-cream-100 sm:text-4xl">
-                Great Spices Should Smell Like a Kitchen, Not a Warehouse.
+                {t("desktopTitle")}
               </h2>
               <p className="mt-5 text-base leading-relaxed text-cream-200/90">
-                Most commercial spice packets lose over half their aromatic essential oils
-                to high-heat industrial pulverisers and months in transit. At{" "}
-                {siteConfig.name}, we source single-harvest lots directly from growers in
-                Meghalaya, Kerala, Unjha, and Sangli.
+                {t("p1", { brand: tCommon("brandName") })}
               </p>
               <p className="mt-4 text-base leading-relaxed text-cream-200/90">
-                Each week, our master blenders slow-roast whole spices in heavy iron
-                kadhais and stone-mill them at low RPMs—keeping the kitchen warm, the
-                grind cool, and every pouch brimming with natural flavour.
+                {t("p2")}
               </p>
 
               <div className="mt-8">
                 <Button asChild variant="turmeric" size="lg">
                   <Link href="/shop">
-                    Explore Our Craft
+                    {t("desktopCta")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -102,10 +89,10 @@ export function BrandStorySection() {
                   </div>
                   <div>
                     <h3 className="font-serif text-lg font-semibold text-cream-100">
-                      Single-Harvest Sourcing
+                      {t("pillars.p1Title")}
                     </h3>
                     <p className="text-sm text-cream-200/80">
-                      No mixed-year leftovers; every batch tracks back to one harvest.
+                      {t("pillars.p1Desktop")}
                     </p>
                   </div>
                 </div>
@@ -118,10 +105,10 @@ export function BrandStorySection() {
                   </div>
                   <div>
                     <h3 className="font-serif text-lg font-semibold text-cream-100">
-                      Cold-Milled Precision
+                      {t("pillars.p2Title")}
                     </h3>
                     <p className="text-sm text-cream-200/80">
-                      Low-temperature stone grinding preserves volatile oils and natural colour.
+                      {t("pillars.p2Desktop")}
                     </p>
                   </div>
                 </div>
@@ -134,10 +121,10 @@ export function BrandStorySection() {
                   </div>
                   <div>
                     <h3 className="font-serif text-lg font-semibold text-cream-100">
-                      Honest Kitchen Sizes
+                      {t("pillars.p3Title")}
                     </h3>
                     <p className="text-sm text-cream-200/80">
-                      100g &amp; 1kg nitrogen-flushed zip pouches for peak aroma.
+                      {t("pillars.p3Desktop")}
                     </p>
                   </div>
                 </div>

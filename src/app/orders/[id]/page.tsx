@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft, CheckCircle2, Truck } from "lucide-react";
 import { auth } from "@/auth";
 import { Footer } from "@/components/landing/footer";
@@ -14,9 +15,12 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/server/db";
 import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
-export const metadata: Metadata = {
-  title: "Order Details & GST Invoice",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("orders");
+  return {
+    title: t("viewOrderInvoice"),
+  };
+}
 
 export default async function OrderDetailPage({
   params,
@@ -25,7 +29,10 @@ export default async function OrderDetailPage({
   params: { id: string };
   searchParams: { paid?: string };
 }) {
-  const session = await auth();
+  const [session, t] = await Promise.all([
+    auth(),
+    getTranslations("orders"),
+  ]);
   if (!session?.user) {
     redirect(`/?login=1&callbackUrl=/orders/${params.id}`);
   }
@@ -71,7 +78,7 @@ export default async function OrderDetailPage({
             className="inline-flex items-center gap-1.5 text-sm font-medium text-cinnamon-500 hover:text-chili-500"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to My Orders
+            {t("backToOrders")}
           </Link>
 
           <TrackingAndInvoiceActions trackingNumber={order.trackingNumber} />
@@ -82,11 +89,10 @@ export default async function OrderDetailPage({
             <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-cardamom-600" />
             <div>
               <h2 className="font-serif text-lg font-bold text-cardamom-800">
-                Order Confirmed — Thank You!
+                {t("confirmedTitle")}
               </h2>
               <p className="mt-1 text-sm text-cardamom-700">
-                Payment verified via Razorpay. We will pack your masale and
-                update your India Post consignment number shortly.
+                {t("confirmedDesc")}
               </p>
             </div>
           </div>
@@ -96,7 +102,7 @@ export default async function OrderDetailPage({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-5">
             <div>
               <p className="text-xs uppercase tracking-wider text-cinnamon-400">
-                Order Number
+                {t("orderNumber")}
               </p>
               <h1 className="mt-1 font-serif text-2xl font-bold text-cinnamon-700 sm:text-3xl">
                 {order.orderNumber}
@@ -112,7 +118,7 @@ export default async function OrderDetailPage({
               }
               className="px-3 py-1 text-xs"
             >
-              {order.status.replace(/_/g, " ")}
+              {t(`statuses.${order.status}`)}
             </Badge>
           </div>
 
@@ -130,27 +136,25 @@ export default async function OrderDetailPage({
             <Truck className="mt-0.5 h-5 w-5 shrink-0 text-chili-500" />
             <div>
               <p className="font-semibold text-cinnamon-700">
-                India Post Consignment Tracking
+                {t("consignmentTitle")}
               </p>
               {order.trackingNumber ? (
                 <p className="mt-0.5 text-cinnamon-600">
-                  Tracking Number: <strong>{order.trackingNumber}</strong>{" "}
+                  {t("trackingNumberLabel")}{" "}
+                  <strong>{order.trackingNumber}</strong>{" "}
                   <span className="text-xs text-cinnamon-400">
-                    (Click &ldquo;Track on India Post&rdquo; above to view live postal
-                    movement)
+                    {t("trackingHint")}
                   </span>
                 </p>
               ) : (
                 <p className="mt-0.5 text-xs text-cinnamon-500">
-                  Your tracking number will appear here once packed and handed
-                  to India Post.
+                  {t("noTrackingHint")}
                 </p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Printable GST Invoice */}
         <PrintableGstInvoice
           fssaiNumber={storeConfig.fssaiNumber}
           order={{

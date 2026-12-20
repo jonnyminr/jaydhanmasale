@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
@@ -35,6 +36,9 @@ export function CartPageClient({
   const router = useRouter();
   const { status } = useSession();
   const { openModal } = useAuthModal();
+  const t = useTranslations("cart");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const items = useActiveCartItems();
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -49,7 +53,7 @@ export function CartPageClient({
   if (!mounted) {
     return (
       <div className="rounded-2xl border border-sand-300 bg-card p-10 text-center text-sm text-cinnamon-500">
-        Loading your spice bag...
+        {t("loading")}
       </div>
     );
   }
@@ -77,7 +81,9 @@ export function CartPageClient({
     e.preventDefault();
     if (!couponCode.trim()) return;
     toast.info(
-      `Coupon "${couponCode}" noted — seasonal promo codes are launching soon. Free shipping applies automatically above ${formatInr(shippingConfig.freeShippingAbovePaise)}!`
+      t("couponToast", {
+        threshold: formatInr(shippingConfig.freeShippingAbovePaise),
+      })
     );
   }
 
@@ -87,17 +93,16 @@ export function CartPageClient({
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-turmeric-100 text-chili-500">
           <ShoppingBag className="h-8 w-8" />
         </div>
-        <h1 className="mt-5 font-serif text-3xl font-bold text-cinnamon-700">
-          Your Spice Bag is Empty
-        </h1>
+        <h2 className="mt-5 font-serif text-3xl font-bold text-cinnamon-700">
+          {t("emptyTitle")}
+        </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-cinnamon-500">
-          Add freshly stone-ground haldi, Kashmiri mirch, or small-batch garam
-          masala to begin your order.
+          {t("emptyPageDesc")}
         </p>
         <Button asChild size="lg" className="mt-6">
           <Link href="/shop">
             <ArrowLeft className="h-4 w-4" />
-            Browse 15 Active Masale
+            {t("browseBtn")}
           </Link>
         </Button>
       </div>
@@ -106,22 +111,24 @@ export function CartPageClient({
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
-      {/* Items List */}
       <div className="space-y-4 lg:col-span-8">
         <div className="flex items-center justify-between">
           <p className="text-sm text-cinnamon-500">
-            <strong className="text-cinnamon-700">{items.length}</strong> pack
-            {items.length === 1 ? "" : "s"} &bull; Total spice weight{" "}
-            <strong className="text-cinnamon-700">
-              {formatWeight(totalWeightGram)}
-            </strong>
+            {items.length === 1
+              ? t("packSingleCount", {
+                  weight: formatWeight(totalWeightGram, locale),
+                })
+              : t("packsCount", {
+                  count: items.length,
+                  weight: formatWeight(totalWeightGram, locale),
+                })}
           </p>
           <button
             type="button"
             onClick={clearCart}
             className="text-xs font-medium text-chili-600 hover:underline"
           >
-            Clear bag
+            {t("clearBag")}
           </button>
         </div>
 
@@ -152,11 +159,11 @@ export function CartPageClient({
                     {item.productName}
                   </Link>
                   <p className="mt-0.5 text-xs text-cinnamon-500">
-                    Pack Weight: <strong>{formatWeight(item.weightGram)}</strong>{" "}
-                    &bull; SKU: {item.sku}
+                    {formatWeight(item.weightGram, locale)} &bull; SKU:{" "}
+                    {item.sku}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-cinnamon-700">
-                    {formatInr(item.priceInr)} per pack
+                    {t("perPack", { price: formatInr(item.priceInr) })}
                   </p>
                 </div>
               </div>
@@ -168,7 +175,7 @@ export function CartPageClient({
                     onClick={() =>
                       updateQuantity(item.variantId, item.quantity - 1)
                     }
-                    aria-label="Decrease quantity"
+                    aria-label="-"
                     className="px-3 py-2 text-cinnamon-700 hover:bg-sand-100"
                   >
                     <Minus className="h-3.5 w-3.5" />
@@ -182,7 +189,7 @@ export function CartPageClient({
                     onClick={() =>
                       updateQuantity(item.variantId, item.quantity + 1)
                     }
-                    aria-label="Increase quantity"
+                    aria-label="+"
                     className="px-3 py-2 text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -199,7 +206,7 @@ export function CartPageClient({
                     className="mt-1 inline-flex items-center gap-1 text-xs text-cinnamon-400 hover:text-chili-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Remove
+                    {tCommon("remove")}
                   </button>
                 </div>
               </div>
@@ -212,73 +219,73 @@ export function CartPageClient({
           className="inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-chili-500 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Continue shopping masale
+          {t("continueShopping")}
         </Link>
       </div>
 
-      {/* Price Summary */}
       <aside className="lg:col-span-4">
         <div className="sticky top-24 rounded-2xl border border-sand-300 bg-card p-6 shadow-warm">
           <h2 className="font-serif text-xl font-bold text-cinnamon-700">
-            Order Summary
+            {t("orderSummary")}
           </h2>
 
-          {/* Shipping progress */}
           <div className="mt-4 rounded-xl border border-sand-200 bg-sand-100/70 p-3.5 text-xs">
             <div className="flex items-start gap-2">
               <Truck className="mt-0.5 h-4 w-4 shrink-0 text-cardamom-600" />
               {remainingForFree === 0 ? (
                 <span className="font-semibold text-cardamom-700">
-                  Unlocked FREE India Post shipping!
+                  {t("freeUnlocked")}
                 </span>
               ) : (
                 <span className="text-cinnamon-600">
-                  Add <strong>{formatInr(remainingForFree)}</strong> more for
-                  free India Post delivery (above{" "}
-                  {formatInr(shippingConfig.freeShippingAbovePaise)}).
+                  {t("addMoreForFreeAbove", {
+                    amount: formatInr(remainingForFree),
+                    threshold: formatInr(shippingConfig.freeShippingAbovePaise),
+                  })}
                 </span>
               )}
             </div>
           </div>
 
-          {/* Coupon field */}
           <form onSubmit={handleCoupon} className="mt-4 flex gap-2">
             <div className="relative flex-1">
               <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cinnamon-400" />
               <Input
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                placeholder="Coupon code"
-                aria-label="Coupon code"
+                placeholder={t("couponPlaceholder")}
+                aria-label={t("couponPlaceholder")}
                 className="h-10 pl-9 text-xs"
               />
             </div>
             <Button type="submit" variant="outline" className="h-10">
-              Apply
+              {tCommon("apply")}
             </Button>
           </form>
 
           <dl className="mt-5 space-y-2.5 border-t border-sand-200 pt-4 text-sm">
             <div className="flex justify-between text-cinnamon-600">
-              <dt>Items subtotal</dt>
+              <dt>{t("itemsSubtotal")}</dt>
               <dd>{formatInr(subtotalPaise)}</dd>
             </div>
             <div className="flex justify-between text-cinnamon-600">
-              <dt>Parcel weight</dt>
-              <dd>{formatWeight(totalWeightGram)}</dd>
+              <dt>{t("parcelWeight")}</dt>
+              <dd>{formatWeight(totalWeightGram, locale)}</dd>
             </div>
             <div className="flex justify-between text-cinnamon-600">
-              <dt>India Post shipping</dt>
+              <dt>{t("indiaPostShipping")}</dt>
               <dd>
                 {shippingPaise === 0 ? (
-                  <span className="font-semibold text-cardamom-600">FREE</span>
+                  <span className="font-semibold text-cardamom-600">
+                    {tCommon("free")}
+                  </span>
                 ) : (
                   formatInr(shippingPaise)
                 )}
               </dd>
             </div>
             <div className="flex justify-between border-t border-sand-200 pt-3 font-serif text-lg font-bold text-cinnamon-700">
-              <dt>Total</dt>
+              <dt>{t("total")}</dt>
               <dd>{formatInr(totalPaise)}</dd>
             </div>
           </dl>
@@ -295,13 +302,13 @@ export function CartPageClient({
               router.push("/checkout");
             }}
           >
-            Proceed to Checkout
+            {t("proceedCheckout")}
             <ArrowRight className="h-4 w-4" />
           </Button>
 
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-cinnamon-400">
             <ShieldCheck className="h-4 w-4 text-cardamom-600" />
-            100% secure UPI, Cards &amp; NetBanking via Razorpay
+            {t("razorpayTrust")}
           </p>
         </div>
       </aside>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { CartPageClient } from "@/components/cart/cart-page-client";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
@@ -6,13 +7,19 @@ import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Your Spice Bag",
-  description: "Review your selected spice weight packs and India Post shipping estimate.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("cart");
+  return {
+    title: t("title"),
+    description: t("pageSubtitle"),
+  };
+}
 
 export default async function CartPage() {
-  const shippingConfig = await getStoreShippingConfig();
+  const [shippingConfig, t] = await Promise.all([
+    getStoreShippingConfig(),
+    getTranslations("cart"),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -21,10 +28,10 @@ export default async function CartPage() {
         <div className="container max-w-6xl">
           <div className="mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
-              Pantry Bag
+              {t("eyebrow")}
             </p>
             <h1 className="mt-1 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
-              Your Spice Selection
+              {t("title")}
             </h1>
           </div>
 

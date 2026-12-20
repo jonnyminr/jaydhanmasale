@@ -1,13 +1,14 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight } from "lucide-react";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductDetailClient } from "@/components/shop/product-detail-client";
 import { siteConfig } from "@/config/site";
+import type { Locale } from "@/i18n/request";
 import {
   getActiveProductBySlug,
   getStoreShippingConfig,
@@ -21,11 +22,12 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   try {
-    const { slug } = await params;
-    const data = await getActiveProductBySlug(slug);
+    const [{ slug }, localeRaw] = await Promise.all([params, getLocale()]);
+    const locale = localeRaw as Locale;
+    const data = await getActiveProductBySlug(slug, locale);
 
     if (!data) {
-      return { title: "Spice Not Found" };
+      return { title: siteConfig.name };
     }
 
     const { product } = data;
@@ -47,10 +49,16 @@ export async function generateMetadata({
 export default async function ProductDetailPage({
   params,
 }: ProductPageProps) {
-  const { slug } = await params;
+  const [{ slug }, localeRaw, tNav, tProduct] = await Promise.all([
+    params,
+    getLocale(),
+    getTranslations("nav"),
+    getTranslations("product"),
+  ]);
+  const locale = localeRaw as Locale;
 
   const [data, storeConfig] = await Promise.all([
-    getActiveProductBySlug(slug),
+    getActiveProductBySlug(slug, locale),
     getStoreShippingConfig(),
   ]);
 
@@ -104,7 +112,7 @@ export default async function ProductDetailPage({
             className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-cinnamon-400 sm:text-sm"
           >
             <Link href="/shop" className="hover:text-chili-500">
-              Shop Masale
+              {tNav("shopMasale")}
             </Link>
 
             <ChevronRight className="h-3.5 w-3.5" />
@@ -133,11 +141,11 @@ export default async function ProductDetailPage({
               <div className="mb-8 flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
-                    Pair With Your Pantry
+                    {tProduct("relatedEyebrow")}
                   </p>
 
                   <h2 className="mt-1 font-serif text-2xl font-bold text-cinnamon-700 sm:text-3xl">
-                    More in {product.category.name}
+                    {product.category.name}
                   </h2>
                 </div>
 
@@ -145,7 +153,7 @@ export default async function ProductDetailPage({
                   href={`/shop?category=${product.category.slug}`}
                   className="text-sm font-semibold text-chili-500 hover:underline"
                 >
-                  View all
+                  {tProduct("viewAll")}
                 </Link>
               </div>
 

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { isValidLocale } from "@/i18n/request";
 import { checkRateLimit, extractClientIp } from "@/server/rate-limit";
 import {
   createCustomerAccount,
@@ -41,7 +43,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: firstIssue }, { status: 400 });
     }
 
-    const user = await createCustomerAccount(parsed.data);
+    const cookieLocale = (await cookies()).get("locale")?.value;
+    const user = await createCustomerAccount({
+      ...parsed.data,
+      locale:
+        parsed.data.locale ??
+        (isValidLocale(cookieLocale) ? cookieLocale : "en"),
+    });
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {

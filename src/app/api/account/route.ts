@@ -11,6 +11,7 @@ const updateProfileSchema = z.object({
     .email("Enter a valid email address")
     .optional()
     .or(z.literal("")),
+  locale: z.enum(["en", "hi", "mr"]).optional(),
 });
 
 export async function GET() {
@@ -31,6 +32,7 @@ export async function GET() {
         phone: true,
         email: true,
         role: true,
+        locale: true,
         createdAt: true,
       },
     });
@@ -90,6 +92,7 @@ export async function PATCH(request: Request) {
       data: {
         name: parsed.data.name,
         email: emailValue,
+        ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
       },
       select: {
         id: true,
@@ -97,6 +100,7 @@ export async function PATCH(request: Request) {
         phone: true,
         email: true,
         role: true,
+        locale: true,
       },
     });
 

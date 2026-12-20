@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function ContactForm({ defaultName }: { defaultName?: string | null }) {
+  const t = useTranslations("contact");
   const [name, setName] = React.useState(defaultName || "");
   const [phoneOrEmail, setPhoneOrEmail] = React.useState("");
   const [message, setMessage] = React.useState("");
@@ -14,10 +16,10 @@ export function ContactForm({ defaultName }: { defaultName?: string | null }) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !phoneOrEmail.trim() || !message.trim()) {
-      toast.error("Please fill in your name, contact info, and message.");
+      toast.error(t("errorToast"));
       return;
     }
-    toast.success("Message received! Our spice team will reply within 24 hours.");
+    toast.success(t("successToast"));
     setMessage("");
   }
 
@@ -28,13 +30,13 @@ export function ContactForm({ defaultName }: { defaultName?: string | null }) {
           htmlFor="contact-name"
           className="mb-1.5 block text-sm font-medium text-cinnamon-700"
         >
-          Your Name
+          {t("nameLabel")}
         </label>
         <Input
           id="contact-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Full name"
+          placeholder={t("namePlaceholder")}
           required
         />
       </div>
@@ -44,13 +46,13 @@ export function ContactForm({ defaultName }: { defaultName?: string | null }) {
           htmlFor="contact-reach"
           className="mb-1.5 block text-sm font-medium text-cinnamon-700"
         >
-          Phone Number or Email
+          {t("reachLabel")}
         </label>
         <Input
           id="contact-reach"
           value={phoneOrEmail}
           onChange={(e) => setPhoneOrEmail(e.target.value)}
-          placeholder="98200 00000 or you@example.com"
+          placeholder={t("reachPlaceholder")}
           required
         />
       </div>
@@ -60,21 +62,21 @@ export function ContactForm({ defaultName }: { defaultName?: string | null }) {
           htmlFor="contact-message"
           className="mb-1.5 block text-sm font-medium text-cinnamon-700"
         >
-          Message / Order Number
+          {t("messageLabel")}
         </label>
         <textarea
           id="contact-message"
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Ask about bulk wedding packs, custom blends, or an order..."
+          placeholder={t("messagePlaceholder")}
           required
           className="flex w-full rounded-xl border border-input bg-cream-50 px-3.5 py-2.5 text-sm text-cinnamon-700 shadow-sm placeholder:text-cinnamon-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric-500"
         />
       </div>
 
       <Button type="submit" size="lg">
-        Send Inquiry
+        {t("submit")}
         <Send className="h-4 w-4" />
       </Button>
     </form>

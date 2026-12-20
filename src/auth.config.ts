@@ -45,6 +45,7 @@ export const authConfig = {
         token.phone = user.phone;
         token.username = user.username ?? null;
         token.role = user.role;
+        token.locale = user.locale ?? "en";
       }
       return token;
     },
@@ -54,6 +55,7 @@ export const authConfig = {
         session.user.phone = token.phone as string;
         session.user.username = (token.username as string | null) ?? null;
         session.user.role = token.role as Role;
+        session.user.locale = (token.locale as string | undefined) ?? "en";
       }
       return session;
     },

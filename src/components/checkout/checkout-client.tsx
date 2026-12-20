@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -107,6 +108,11 @@ export function CheckoutClient({
   userDefaultPhone: string;
 }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("checkout");
+  const tCart = useTranslations("cart");
+  const tAccount = useTranslations("account");
+  const tCommon = useTranslations("common");
   const items = useActiveCartItems();
   const clearCart = useCartStore((s) => s.clearCart);
 
@@ -269,15 +275,18 @@ export function CheckoutClient({
           name: orderData.customer?.name || selectedAddress.fullName,
           contact: orderData.customer?.phone || selectedAddress.phone,
         },
+        config: {
+          display: {
+            language: locale === "hi" ? "hi" : locale === "mr" ? "mr" : "en",
+          },
+        },
         theme: {
           color: "#B3261E",
         },
         modal: {
           ondismiss: () => {
             setPaying(false);
-            toast.info(
-              "Payment cancelled. You can retry whenever you're ready."
-            );
+            toast.info(t("cancelledToast"));
           },
         },
         handler: async (response: RazorpaySuccessResponse) => {
@@ -299,11 +308,9 @@ export function CheckoutClient({
             }
 
             if (verifyData.insufficientStock) {
-              toast.error(
-                "One of the items went out of stock during payment. Your order has been flagged for an automatic refund."
-              );
+              toast.error(t("stockRefundToast"));
             } else {
-              toast.success("Payment confirmed! Your masale are being packed.");
+              toast.success(t("confirmedToast"));
             }
 
             clearCart();
@@ -336,7 +343,7 @@ export function CheckoutClient({
   if (!mounted) {
     return (
       <div className="rounded-2xl border border-sand-300 bg-card p-10 text-center text-sm text-cinnamon-500">
-        Preparing secure checkout...
+        {t("preparing")}
       </div>
     );
   }
@@ -348,13 +355,13 @@ export function CheckoutClient({
           <ShoppingBag className="h-7 w-7" />
         </div>
         <h2 className="mt-4 font-serif text-2xl font-bold text-cinnamon-700">
-          Your Spice Bag is Empty
+          {tCart("emptyTitle")}
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-cinnamon-500">
-          Add masale to your bag before checking out.
+          {tCart("emptyDrawerDesc")}
         </p>
         <Button asChild className="mt-6">
-          <Link href="/shop">Browse Masale</Link>
+          <Link href="/shop">{tCart("browseShort")}</Link>
         </Button>
       </div>
     );
@@ -372,9 +379,9 @@ export function CheckoutClient({
       <nav aria-label="Checkout steps" className="mb-8">
         <ol className="grid grid-cols-3 gap-2 sm:gap-4">
           {[
-            { num: 1 as const, label: "Address" },
-            { num: 2 as const, label: "Review" },
-            { num: 3 as const, label: "Pay" },
+            { num: 1 as const, label: t("stepAddress") },
+            { num: 2 as const, label: t("stepReview") },
+            { num: 3 as const, label: t("stepPay") },
           ].map((s) => {
             const done = step > s.num;
             const active = step === s.num;
@@ -433,10 +440,10 @@ export function CheckoutClient({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-serif text-2xl font-bold text-cinnamon-700">
-                    1. Select India Post Delivery Address
+                    {t("addressTitle")}
                   </h2>
                   <p className="mt-1 text-sm text-cinnamon-500">
-                    Choose a saved address or add a new Indian pincode address.
+                    {t("noAddresses")}
                   </p>
                 </div>
 
@@ -448,7 +455,7 @@ export function CheckoutClient({
                     onClick={() => setShowNewAddressForm(true)}
                   >
                     <Plus className="h-4 w-4" />
-                    Add New Address
+                    {t("addNewAddress")}
                   </Button>
                 )}
               </div>
@@ -510,7 +517,7 @@ export function CheckoutClient({
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="font-serif text-lg font-semibold text-cinnamon-700">
-                      New Delivery Address
+                      {t("addNewAddress")}
                     </h3>
                     {addresses.length > 0 && (
                       <button
@@ -518,7 +525,7 @@ export function CheckoutClient({
                         onClick={() => setShowNewAddressForm(false)}
                         className="text-xs font-semibold text-cinnamon-500 hover:underline"
                       >
-                        Cancel
+                        {tCommon("cancel")}
                       </button>
                     )}
                   </div>
@@ -529,12 +536,12 @@ export function CheckoutClient({
                         htmlFor="addr-name"
                         className="mb-1 block text-xs font-semibold text-cinnamon-700"
                       >
-                        Full Name
+                        {tAccount("form.fullName")}
                       </label>
                       <Input
                         id="addr-name"
                         {...register("fullName")}
-                        placeholder="Recipient full name"
+                        placeholder={tAccount("form.fullName")}
                       />
                       {errors.fullName && (
                         <p className="mt-1 text-xs text-chili-600">
@@ -548,7 +555,7 @@ export function CheckoutClient({
                         htmlFor="addr-phone"
                         className="mb-1 block text-xs font-semibold text-cinnamon-700"
                       >
-                        10-Digit Mobile Number
+                        {tAccount("form.phone")}
                       </label>
                       <Input
                         id="addr-phone"
@@ -570,12 +577,12 @@ export function CheckoutClient({
                       htmlFor="addr-line1"
                       className="mb-1 block text-xs font-semibold text-cinnamon-700"
                     >
-                      Flat / House No., Building, Street
+                      {tAccount("form.line1")}
                     </label>
                     <Input
                       id="addr-line1"
                       {...register("line1")}
-                      placeholder="402, Saffron Residency, MG Road"
+                      placeholder={tAccount("form.line1")}
                     />
                     {errors.line1 && (
                       <p className="mt-1 text-xs text-chili-600">
@@ -589,15 +596,12 @@ export function CheckoutClient({
                       htmlFor="addr-line2"
                       className="mb-1 block text-xs font-semibold text-cinnamon-700"
                     >
-                      Landmark / Area{" "}
-                      <span className="font-normal text-cinnamon-400">
-                        (optional)
-                      </span>
+                      {tAccount("form.line2")}
                     </label>
                     <Input
                       id="addr-line2"
                       {...register("line2")}
-                      placeholder="Near Post Office / Temple"
+                      placeholder={tAccount("form.line2")}
                     />
                   </div>
 
@@ -607,12 +611,12 @@ export function CheckoutClient({
                         htmlFor="addr-city"
                         className="mb-1 block text-xs font-semibold text-cinnamon-700"
                       >
-                        City / Town
+                        {tAccount("form.city")}
                       </label>
                       <Input
                         id="addr-city"
                         {...register("city")}
-                        placeholder="Mumbai"
+                        placeholder={tAccount("form.city")}
                       />
                       {errors.city && (
                         <p className="mt-1 text-xs text-chili-600">
@@ -626,7 +630,7 @@ export function CheckoutClient({
                         htmlFor="addr-state"
                         className="mb-1 block text-xs font-semibold text-cinnamon-700"
                       >
-                        State / UT
+                        {tAccount("form.state")}
                       </label>
                       <select
                         id="addr-state"
@@ -651,7 +655,7 @@ export function CheckoutClient({
                         htmlFor="addr-pincode"
                         className="mb-1 block text-xs font-semibold text-cinnamon-700"
                       >
-                        6-Digit Pincode
+                        {tAccount("form.pincode")}
                       </label>
                       <Input
                         id="addr-pincode"
@@ -674,17 +678,17 @@ export function CheckoutClient({
                       {...register("isDefault")}
                       className="h-4 w-4 rounded accent-chili-500"
                     />
-                    Make this my default India Post delivery address
+                    {tAccount("form.setDefault")}
                   </label>
 
                   <Button type="submit" disabled={savingAddress}>
                     {savingAddress ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Saving...
+                        {tAccount("savingProfile")}
                       </>
                     ) : (
-                      "Save & Use This Address"
+                      t("saveNewAddress")
                     )}
                   </Button>
                 </form>
@@ -697,7 +701,7 @@ export function CheckoutClient({
                   disabled={!selectedAddress}
                   onClick={() => setStep(2)}
                 >
-                  Continue to Review
+                  {t("deliverToThis")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -708,14 +712,14 @@ export function CheckoutClient({
             <section className="space-y-6 rounded-2xl border border-sand-300 bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-2xl font-bold text-cinnamon-700">
-                  2. Review Order &amp; Payment Method
+                  {t("reviewTitle")}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setStep(1)}
                   className="text-xs font-semibold text-chili-500 hover:underline"
                 >
-                  Change address
+                  {t("backToAddress")}
                 </button>
               </div>
 
@@ -767,7 +771,7 @@ export function CheckoutClient({
                             {item.productName}
                           </p>
                           <p className="text-xs text-cinnamon-400">
-                            {formatWeight(item.weightGram)} &times;{" "}
+                            {formatWeight(item.weightGram, locale)} &times;{" "}
                             {item.quantity}
                           </p>
                         </div>
@@ -781,20 +785,16 @@ export function CheckoutClient({
                 </ul>
               </div>
 
-              {/* Payment method choice (COD disabled for launch) */}
               <div>
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-cinnamon-500">
-                  Payment Method
+                  {t("paymentTitle")}
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-start gap-3 rounded-2xl border-2 border-chili-500 bg-chili-50/40 p-4">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-chili-500" />
                     <div>
                       <p className="font-semibold text-cinnamon-700">
-                        Razorpay Online Payment
-                      </p>
-                      <p className="mt-0.5 text-xs text-cinnamon-500">
-                        UPI (GPay, PhonePe, Paytm), Cards, RuPay &amp; NetBanking
+                        {t("razorpayLabel")}
                       </p>
                     </div>
                   </div>
@@ -807,12 +807,11 @@ export function CheckoutClient({
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-cinnamon-600">
-                          Cash on Delivery (COD)
+                          {t("codLabel")}
                         </p>
-                        <Badge variant="outline">Coming Soon</Badge>
                       </div>
                       <p className="mt-0.5 text-xs text-cinnamon-400">
-                        Currently disabled for small-batch India Post parcels
+                        {t("codDisabled")}
                       </p>
                     </div>
                   </div>
@@ -826,14 +825,14 @@ export function CheckoutClient({
                   onClick={() => setStep(1)}
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Back
+                  {tCommon("back")}
                 </Button>
                 <Button
                   type="button"
                   size="lg"
                   onClick={() => setStep(3)}
                 >
-                  Continue to Payment
+                  {t("continueToPayment")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -844,12 +843,8 @@ export function CheckoutClient({
             <section className="space-y-6 rounded-2xl border border-sand-300 bg-card p-6 shadow-sm">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-cinnamon-700">
-                  3. Complete Secure Payment
+                  {t("paymentTitle")}
                 </h2>
-                <p className="mt-1 text-sm text-cinnamon-500">
-                  Your order total and India Post shipping fee are verified
-                  server-side before launching Razorpay Checkout.
-                </p>
               </div>
 
               <div className="rounded-2xl border border-turmeric-300/80 bg-turmeric-50/60 p-5">
@@ -860,17 +855,16 @@ export function CheckoutClient({
                     </div>
                     <div>
                       <p className="font-serif text-lg font-bold text-cinnamon-700">
-                        Pay {formatInr(totalPaise)}
+                        {t("payNow", { amount: formatInr(totalPaise) })}
                       </p>
                       <p className="text-xs text-cinnamon-500">
-                        Delivering to {selectedAddress.city} -{" "}
-                        {selectedAddress.pincode}
+                        {selectedAddress.city} - {selectedAddress.pincode}
                       </p>
                     </div>
                   </div>
                   <Badge variant="cardamom">
                     <Lock className="h-3 w-3" />
-                    Razorpay 256-bit
+                    Razorpay
                   </Badge>
                 </div>
               </div>
@@ -883,7 +877,7 @@ export function CheckoutClient({
                   onClick={() => setStep(2)}
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Back to Review
+                  {t("backToReview")}
                 </Button>
 
                 <Button
@@ -896,12 +890,12 @@ export function CheckoutClient({
                   {paying ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Opening Razorpay...
+                      {t("paying")}
                     </>
                   ) : (
                     <>
                       <Lock className="h-4 w-4" />
-                      Pay {formatInr(totalPaise)} Now
+                      {t("payNow", { amount: formatInr(totalPaise) })}
                     </>
                   )}
                 </Button>
@@ -910,28 +904,27 @@ export function CheckoutClient({
           )}
         </div>
 
-        {/* Right Sticky Order Summary */}
         <aside className="lg:col-span-4">
           <div className="sticky top-24 rounded-2xl border border-sand-300 bg-card p-6 shadow-warm">
             <h2 className="font-serif text-xl font-bold text-cinnamon-700">
-              Price Breakdown
+              {tCart("orderSummary")}
             </h2>
 
             <dl className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between text-cinnamon-600">
-                <dt>Subtotal ({items.length} packs)</dt>
+                <dt>{tCart("itemsSubtotal")}</dt>
                 <dd>{formatInr(subtotalPaise)}</dd>
               </div>
               <div className="flex justify-between text-cinnamon-600">
-                <dt>Total spice weight</dt>
-                <dd>{formatWeight(totalWeightGram)}</dd>
+                <dt>{tCart("parcelWeight")}</dt>
+                <dd>{formatWeight(totalWeightGram, locale)}</dd>
               </div>
               <div className="flex justify-between text-cinnamon-600">
-                <dt>India Post shipping</dt>
+                <dt>{tCart("indiaPostShipping")}</dt>
                 <dd>
                   {shippingPaise === 0 ? (
                     <span className="font-semibold text-cardamom-600">
-                      FREE
+                      {tCommon("free")}
                     </span>
                   ) : (
                     formatInr(shippingPaise)
@@ -939,7 +932,7 @@ export function CheckoutClient({
                 </dd>
               </div>
               <div className="flex justify-between border-t border-sand-200 pt-3 font-serif text-lg font-bold text-cinnamon-700">
-                <dt>Payable Total</dt>
+                <dt>{tCart("total")}</dt>
                 <dd>{formatInr(totalPaise)}</dd>
               </div>
             </dl>

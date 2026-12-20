@@ -1,22 +1,29 @@
 import * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Lock, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { siteConfig } from "@/config/site";
 
-export function Footer() {
+export async function Footer() {
   const year = new Date().getFullYear();
+  const [tCommon, tFooter, tCats] = await Promise.all([
+    getTranslations("common"),
+    getTranslations("footer"),
+    getTranslations("categories.items"),
+  ]);
 
   return (
     <footer className="border-t border-cinnamon-500/20 bg-cinnamon-700 text-cream-200">
-      {/* Compact Mobile Footer matching mockup */}
+      {/* Compact Mobile Footer */}
       <div className="px-5 py-9 sm:hidden">
         <BrandLogo variant="light" size="sm" />
         <p className="mt-3 text-xs text-cream-200/80">
-          Est. {siteConfig.establishedYear} &bull; Pure Masale
+          {tFooter("estLabel", { year: siteConfig.establishedYear })}
         </p>
         <p className="mt-0.5 text-xs text-cream-200/80">
-          FSSAI Lic. No. {siteConfig.fssaiNumber}
+          {tFooter("fssaiLabel", { fssai: siteConfig.fssaiNumber })}
         </p>
 
         <p className="mt-4 text-xs leading-relaxed text-cream-200/80">
@@ -26,35 +33,39 @@ export function Footer() {
           {siteConfig.supportPhone} &bull; {siteConfig.supportEmail}
         </p>
 
+        <div className="mt-4">
+          <LanguageSwitcher variant="dark" />
+        </div>
+
         <nav
           aria-label="Footer policies"
           className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-cream-100"
         >
           <Link href="/policies/shipping" className="hover:text-turmeric-300">
-            Shipping
+            {tFooter("shippingShort")}
           </Link>
           <span aria-hidden="true">&bull;</span>
           <Link href="/policies/refunds" className="hover:text-turmeric-300">
-            Refunds
+            {tFooter("refundsShort")}
           </Link>
           <span aria-hidden="true">&bull;</span>
           <Link href="/policies/privacy" className="hover:text-turmeric-300">
-            Privacy
+            {tFooter("privacyShort")}
           </Link>
           <span aria-hidden="true">&bull;</span>
           <Link href="/policies/terms" className="hover:text-turmeric-300">
-            Terms
+            {tFooter("termsShort")}
           </Link>
           <span aria-hidden="true">&bull;</span>
           <Link href="/contact" className="hover:text-turmeric-300">
-            Contact
+            {tFooter("contactShort")}
           </Link>
         </nav>
 
         <div className="mt-5 border-t border-cream-100/15 pt-4 text-[11px] leading-relaxed text-cream-200/70">
-          <p>Secured by Razorpay &bull; UPI &bull; RuPay &bull; Cards &bull; NetBanking</p>
+          <p>{tFooter("securedMobile")}</p>
           <p className="mt-1">
-            &copy; {year} {siteConfig.name}. All rights reserved.
+            {tFooter("copyright", { year, brand: tCommon("brandName") })}
           </p>
         </div>
       </div>
@@ -67,30 +78,31 @@ export function Footer() {
             <div className="lg:col-span-4">
               <BrandLogo variant="light" showTagline />
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-200/80">
-                {siteConfig.description}
+                {tCommon("tagline")}
               </p>
 
-              <div className="mt-6 space-y-2 rounded-2xl border border-cream-100/15 bg-cinnamon-600/60 p-4 text-xs">
+              <div className="mt-5">
+                <LanguageSwitcher variant="dark" />
+              </div>
+
+              <div className="mt-5 space-y-2 rounded-2xl border border-cream-100/15 bg-cinnamon-600/60 p-4 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-turmeric-300">
                   <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span>FSSAI Lic. No. {siteConfig.fssaiNumber}</span>
+                  <span>{tFooter("fssaiLabel", { fssai: siteConfig.fssaiNumber })}</span>
                 </div>
-                <p className="text-cream-200/80">
-                  100% pure, no added colour, no preservatives. Easy returns on damaged
-                  or unsealed parcels.
-                </p>
+                <p className="text-cream-200/80">{tFooter("trustNote")}</p>
               </div>
             </div>
 
             {/* Shop links */}
             <div className="lg:col-span-2">
               <h3 className="font-serif text-base font-semibold text-cream-100">
-                Spices
+                {tFooter("spicesHeading")}
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
                 <li>
                   <Link href="/shop" className="transition-colors hover:text-turmeric-300">
-                    All Masale (15)
+                    {tFooter("allActive")}
                   </Link>
                 </li>
                 <li>
@@ -98,7 +110,7 @@ export function Footer() {
                     href="/shop?category=maharashtrian-special"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Maharashtrian Special
+                    {tCats("maharashtrian-special.name")}
                   </Link>
                 </li>
                 <li>
@@ -106,7 +118,7 @@ export function Footer() {
                     href="/shop?category=non-veg-biryani"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Non-Veg &amp; Biryani
+                    {tCats("non-veg-biryani.name")}
                   </Link>
                 </li>
                 <li>
@@ -114,7 +126,7 @@ export function Footer() {
                     href="/shop?category=ground-spices"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Ground Spices
+                    {tCats("ground-spices.name")}
                   </Link>
                 </li>
                 <li>
@@ -122,16 +134,16 @@ export function Footer() {
                     href="/orders"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Track India Post Order
+                    {tFooter("myOrders")}
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Policies (required for Razorpay KYC) */}
+            {/* Policies */}
             <div className="lg:col-span-3">
               <h3 className="font-serif text-base font-semibold text-cream-100">
-                Policies &amp; Care
+                {tFooter("policiesHeading")}
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
                 <li>
@@ -139,7 +151,7 @@ export function Footer() {
                     href="/policies/shipping"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Shipping Policy (India Post)
+                    {tFooter("shippingPolicy")}
                   </Link>
                 </li>
                 <li>
@@ -147,7 +159,7 @@ export function Footer() {
                     href="/policies/refunds"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Refund &amp; Cancellation Policy
+                    {tFooter("refundPolicy")}
                   </Link>
                 </li>
                 <li>
@@ -155,7 +167,7 @@ export function Footer() {
                     href="/policies/privacy"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Privacy Policy
+                    {tFooter("privacyPolicy")}
                   </Link>
                 </li>
                 <li>
@@ -163,7 +175,7 @@ export function Footer() {
                     href="/policies/terms"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Terms &amp; Conditions
+                    {tFooter("termsConditions")}
                   </Link>
                 </li>
                 <li>
@@ -171,7 +183,7 @@ export function Footer() {
                     href="/contact"
                     className="transition-colors hover:text-turmeric-300"
                   >
-                    Contact Us
+                    {tFooter("contactUs")}
                   </Link>
                 </li>
               </ul>
@@ -180,7 +192,7 @@ export function Footer() {
             {/* Contact & Delivery */}
             <div className="lg:col-span-3">
               <h3 className="font-serif text-base font-semibold text-cream-100">
-                Reach Us
+                {tFooter("dispatchHeading")}
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
                 <li className="flex items-start gap-2.5">
@@ -201,27 +213,20 @@ export function Footer() {
                 <li className="flex items-start gap-2.5 pt-1">
                   <Truck className="mt-0.5 h-4 w-4 shrink-0 text-turmeric-400" />
                   <span className="text-xs leading-relaxed">
-                    {siteConfig.delivery.carrier} &bull;{" "}
-                    {siteConfig.delivery.estimatedDays}
+                    {siteConfig.delivery.carrier}
                   </span>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Bottom bar with payment trust signals */}
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-cream-100/15 pt-6 text-xs text-cream-200/70 sm:flex-row sm:items-center">
-            <p>
-              &copy; {year} {siteConfig.name}. All rights reserved.
-            </p>
+            <p>{tFooter("copyright", { year, brand: tCommon("brandName") })}</p>
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-cream-100/20 bg-cinnamon-600/80 px-2.5 py-1 text-cream-100">
                 <Lock className="h-3 w-3 text-turmeric-400" />
-                Secured by Razorpay
-              </span>
-              <span className="rounded-lg border border-cream-100/20 bg-cinnamon-600/80 px-2.5 py-1">
-                UPI &bull; RuPay &bull; Cards &bull; NetBanking
+                {tFooter("securedDesktop")}
               </span>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +12,8 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("errors");
+
   React.useEffect(() => {
     console.error("Application error:", error);
   }, [error]);
@@ -22,14 +25,12 @@ export default function GlobalError({
           <AlertTriangle className="h-6 w-6" />
         </div>
         <h1 className="mt-4 font-serif text-2xl font-bold text-cinnamon-700">
-          Something Went Wrong
+          {t("globalTitle")}
         </h1>
-        <p className="mt-2 text-sm text-cinnamon-500">
-          We hit a brief snag loading this page. Please try again.
-        </p>
+        <p className="mt-2 text-sm text-cinnamon-500">{t("globalDesc")}</p>
         <Button onClick={reset} className="mt-6">
           <RotateCcw className="h-4 w-4" />
-          Try Again
+          {t("tryAgain")}
         </Button>
       </div>
     </main>

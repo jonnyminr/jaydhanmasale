@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import type { Locale } from "@/i18n/request";
 import { calculateShippingPaise as calcShipping } from "@/lib/shipping";
 import { db } from "@/server/db";
 
@@ -47,35 +48,166 @@ export interface ProductDTO {
   variants: ProductVariantDTO[];
 }
 
-export const getCategories = unstable_cache(
-  async () => {
-    return db.category.findMany({
-      orderBy: { sortOrder: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        imageUrl: true,
-        _count: {
-          select: {
-            products: {
-              where: { isActive: true },
+function pickLocalizedText(
+  locale: Locale,
+  en: string,
+  hi?: string | null,
+  mr?: string | null
+): string {
+  if (locale === "hi" && hi?.trim()) return hi;
+  if (locale === "mr" && mr?.trim()) return mr;
+  return en;
+}
+
+function pickLocalizedNullable(
+  locale: Locale,
+  en: string | null,
+  hi?: string | null,
+  mr?: string | null
+): string | null {
+  if (locale === "hi" && hi?.trim()) return hi;
+  if (locale === "mr" && mr?.trim()) return mr;
+  return en;
+}
+
+function mapLocalizedProduct(
+  p: {
+    id: string;
+    name: string;
+    nameHi: string | null;
+    nameMr: string | null;
+    slug: string;
+    description: string;
+    descriptionHi: string | null;
+    descriptionMr: string | null;
+    ingredients: string;
+    ingredientsHi: string | null;
+    ingredientsMr: string | null;
+    usageTips: string | null;
+    usageTipsHi: string | null;
+    usageTipsMr: string | null;
+    shelfLife: string | null;
+    shelfLifeHi: string | null;
+    shelfLifeMr: string | null;
+    origin: string | null;
+    originHi: string | null;
+    originMr: string | null;
+    imageUrl: string;
+    isFeatured: boolean;
+    isActive: boolean;
+    createdAt: Date;
+    category: {
+      id: string;
+      name: string;
+      nameHi: string | null;
+      nameMr: string | null;
+      slug: string;
+    };
+    variants: ProductVariantDTO[];
+  },
+  locale: Locale
+): ProductDTO {
+  return {
+    id: p.id,
+    name: pickLocalizedText(locale, p.name, p.nameHi, p.nameMr),
+    slug: p.slug,
+    description: pickLocalizedText(
+      locale,
+      p.description,
+      p.descriptionHi,
+      p.descriptionMr
+    ),
+    ingredients: pickLocalizedText(
+      locale,
+      p.ingredients,
+      p.ingredientsHi,
+      p.ingredientsMr
+    ),
+    usageTips: pickLocalizedNullable(
+      locale,
+      p.usageTips,
+      p.usageTipsHi,
+      p.usageTipsMr
+    ),
+    shelfLife: pickLocalizedNullable(
+      locale,
+      p.shelfLife,
+      p.shelfLifeHi,
+      p.shelfLifeMr
+    ),
+    origin: pickLocalizedNullable(locale, p.origin, p.originHi, p.originMr),
+    imageUrl: p.imageUrl,
+    isFeatured: p.isFeatured,
+    isActive: p.isActive,
+    createdAt: p.createdAt,
+    category: {
+      id: p.category.id,
+      name: pickLocalizedText(
+        locale,
+        p.category.name,
+        p.category.nameHi,
+        p.category.nameMr
+      ),
+      slug: p.category.slug,
+    },
+    variants: p.variants,
+  };
+}
+
+export async function getCategories(locale: Locale = "en") {
+  const fetchCached = unstable_cache(
+    async (loc: Locale) => {
+      const rows = await db.category.findMany({
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          name: true,
+          nameHi: true,
+          nameMr: true,
+          slug: true,
+          description: true,
+          descriptionHi: true,
+          descriptionMr: true,
+          imageUrl: true,
+          _count: {
+            select: {
+              products: {
+                where: { isActive: true },
+              },
             },
           },
         },
-      },
-    });
-  },
-  ["catalog-categories"],
-  { revalidate: 60, tags: ["catalog"] }
-);
+      });
 
-export async function listActiveProducts(rawFilters: Partial<CatalogFilters>) {
+      return rows.map((row) => ({
+        id: row.id,
+        name: pickLocalizedText(loc, row.name, row.nameHi, row.nameMr),
+        slug: row.slug,
+        description: pickLocalizedNullable(
+          loc,
+          row.description,
+          row.descriptionHi,
+          row.descriptionMr
+        ),
+        imageUrl: row.imageUrl,
+        _count: row._count,
+      }));
+    },
+    ["catalog-categories", locale],
+    { revalidate: 60, tags: ["catalog"] }
+  );
+
+  return fetchCached(locale);
+}
+
+export async function listActiveProducts(
+  rawFilters: Partial<CatalogFilters>,
+  locale: Locale = "en"
+) {
   const filters = catalogFilterSchema.parse(rawFilters);
 
   const fetchCached = unstable_cache(
-    async (f: CatalogFilters) => {
+    async (f: CatalogFilters, loc: Locale) => {
       const where: Prisma.ProductWhereInput = {
         isActive: true,
       };
@@ -87,8 +219,14 @@ export async function listActiveProducts(rawFilters: Partial<CatalogFilters>) {
       if (f.search) {
         where.OR = [
           { name: { contains: f.search, mode: "insensitive" } },
+          { nameHi: { contains: f.search, mode: "insensitive" } },
+          { nameMr: { contains: f.search, mode: "insensitive" } },
           { description: { contains: f.search, mode: "insensitive" } },
+          { descriptionHi: { contains: f.search, mode: "insensitive" } },
+          { descriptionMr: { contains: f.search, mode: "insensitive" } },
           { ingredients: { contains: f.search, mode: "insensitive" } },
+          { ingredientsHi: { contains: f.search, mode: "insensitive" } },
+          { ingredientsMr: { contains: f.search, mode: "insensitive" } },
           { origin: { contains: f.search, mode: "insensitive" } },
         ];
       }
@@ -101,11 +239,17 @@ export async function listActiveProducts(rawFilters: Partial<CatalogFilters>) {
         };
       }
 
-      const allMatching = await db.product.findMany({
+      const rawMatching = await db.product.findMany({
         where,
         include: {
           category: {
-            select: { id: true, name: true, slug: true },
+            select: {
+              id: true,
+              name: true,
+              nameHi: true,
+              nameMr: true,
+              slug: true,
+            },
           },
           variants: {
             orderBy: { weightGram: "asc" },
@@ -124,7 +268,8 @@ export async function listActiveProducts(rawFilters: Partial<CatalogFilters>) {
             : [{ isFeatured: "desc" }, { name: "asc" }],
       });
 
-      // Price sorting uses the lowest variant price (or the filtered weight variant price)
+      const allMatching = rawMatching.map((p) => mapLocalizedProduct(p, loc));
+
       const getEffectivePrice = (p: ProductDTO) => {
         if (f.weight) {
           const matched = p.variants.find((v) => v.weightGram === f.weight);
@@ -152,16 +297,19 @@ export async function listActiveProducts(rawFilters: Partial<CatalogFilters>) {
         totalPages,
       };
     },
-    ["catalog-products", JSON.stringify(filters)],
+    ["catalog-products", locale, JSON.stringify(filters)],
     { revalidate: 60, tags: ["catalog"] }
   );
 
-  return fetchCached(filters);
+  return fetchCached(filters, locale);
 }
 
-export async function getActiveProductBySlug(slug: string) {
+export async function getActiveProductBySlug(
+  slug: string,
+  locale: Locale = "en"
+) {
   const fetchCached = unstable_cache(
-    async (productSlug: string) => {
+    async (productSlug: string, loc: Locale) => {
       const product = await db.product.findFirst({
         where: {
           slug: productSlug,
@@ -169,7 +317,13 @@ export async function getActiveProductBySlug(slug: string) {
         },
         include: {
           category: {
-            select: { id: true, name: true, slug: true },
+            select: {
+              id: true,
+              name: true,
+              nameHi: true,
+              nameMr: true,
+              slug: true,
+            },
           },
           variants: {
             orderBy: { weightGram: "asc" },
@@ -188,7 +342,7 @@ export async function getActiveProductBySlug(slug: string) {
         return null;
       }
 
-      const related = await db.product.findMany({
+      const relatedRaw = await db.product.findMany({
         where: {
           isActive: true,
           id: { not: product.id },
@@ -197,7 +351,13 @@ export async function getActiveProductBySlug(slug: string) {
         take: 4,
         include: {
           category: {
-            select: { id: true, name: true, slug: true },
+            select: {
+              id: true,
+              name: true,
+              nameHi: true,
+              nameMr: true,
+              slug: true,
+            },
           },
           variants: {
             orderBy: { weightGram: "asc" },
@@ -213,13 +373,16 @@ export async function getActiveProductBySlug(slug: string) {
         orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
       });
 
-      return { product, related };
+      return {
+        product: mapLocalizedProduct(product, loc),
+        related: relatedRaw.map((r) => mapLocalizedProduct(r, loc)),
+      };
     },
-    ["catalog-product-detail", slug],
+    ["catalog-product-detail", locale, slug],
     { revalidate: 60, tags: ["catalog"] }
   );
 
-  return fetchCached(slug);
+  return fetchCached(slug, locale);
 }
 
 export const getStoreShippingConfig = unstable_cache(

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -31,6 +32,9 @@ export function CartDrawer() {
   const router = useRouter();
   const { status } = useSession();
   const { openModal } = useAuthModal();
+  const t = useTranslations("cart");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const items = useActiveCartItems();
   const drawerOpen = useCartStore((s) => s.drawerOpen);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
@@ -78,7 +82,9 @@ export function CartDrawer() {
     e.preventDefault();
     if (!couponCode.trim()) return;
     toast.info(
-      "Seasonal coupon codes are launching soon! Free India Post delivery applies automatically above Rs. 999."
+      t("couponToast", {
+        threshold: formatInr(DEFAULT_SHIPPING_CONFIG.freeShippingAbovePaise),
+      })
     );
   }
 
@@ -91,7 +97,6 @@ export function CartDrawer() {
           aria-modal="true"
           aria-labelledby="cart-drawer-title"
         >
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -102,7 +107,6 @@ export function CartDrawer() {
             aria-hidden="true"
           />
 
-          {/* Drawer panel */}
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -110,7 +114,6 @@ export function CartDrawer() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-sand-300 bg-cream-50 shadow-warm-lg"
           >
-            {/* Header */}
             <div className="flex items-center justify-between border-b border-sand-300 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-5 w-5 text-chili-500" />
@@ -118,32 +121,32 @@ export function CartDrawer() {
                   id="cart-drawer-title"
                   className="font-serif text-xl font-bold text-cinnamon-700"
                 >
-                  Your Spice Bag
+                  {t("title")}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                aria-label="Close cart drawer"
+                aria-label="Close"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-cinnamon-500 hover:bg-sand-100 hover:text-cinnamon-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Free shipping meter */}
             {items.length > 0 && (
               <div className="border-b border-sand-200 bg-sand-100/70 px-5 py-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-cinnamon-700">
                   <Truck className="h-4 w-4 shrink-0 text-cardamom-600" />
                   {remainingForFree === 0 ? (
-                    <span className="text-cardamom-700 font-semibold">
-                      You unlocked FREE India Post delivery!
+                    <span className="font-semibold text-cardamom-700">
+                      {t("freeUnlocked")}
                     </span>
                   ) : (
                     <span>
-                      Add <strong>{formatInr(remainingForFree)}</strong> more for
-                      free India Post shipping
+                      {t("addMoreForFree", {
+                        amount: formatInr(remainingForFree),
+                      })}
                     </span>
                   )}
                 </div>
@@ -156,7 +159,6 @@ export function CartDrawer() {
               </div>
             )}
 
-            {/* Items */}
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
@@ -164,10 +166,10 @@ export function CartDrawer() {
                     <ShoppingBag className="h-7 w-7" />
                   </div>
                   <h3 className="mt-4 font-serif text-xl font-semibold text-cinnamon-700">
-                    Your Spice Bag is Empty
+                    {t("emptyTitle")}
                   </h3>
                   <p className="mt-1.5 max-w-xs text-sm text-cinnamon-500">
-                    Explore our 15 freshly stone-ground masale in 100g and 1kg packs.
+                    {t("emptyDrawerDesc")}
                   </p>
                   <Button
                     type="button"
@@ -177,7 +179,7 @@ export function CartDrawer() {
                     }}
                     className="mt-5"
                   >
-                    Browse Masale
+                    {t("browseShort")}
                   </Button>
                 </div>
               ) : (
@@ -212,15 +214,17 @@ export function CartDrawer() {
                               {item.productName}
                             </Link>
                             <p className="text-xs text-cinnamon-400">
-                              {formatWeight(item.weightGram)} pack &bull;{" "}
-                              {formatInr(item.priceInr)}
+                              {t("packLabel", {
+                                weight: formatWeight(item.weightGram, locale),
+                              })}{" "}
+                              &bull; {formatInr(item.priceInr)}
                             </p>
                           </div>
 
                           <button
                             type="button"
                             onClick={() => removeItem(item.variantId)}
-                            aria-label={`Remove ${item.productName} ${formatWeight(item.weightGram)}`}
+                            aria-label={`${tCommon("remove")} ${item.productName}`}
                             className="rounded-lg p-1 text-cinnamon-400 hover:bg-chili-50 hover:text-chili-600"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -234,7 +238,7 @@ export function CartDrawer() {
                               onClick={() =>
                                 updateQuantity(item.variantId, item.quantity - 1)
                               }
-                              aria-label="Decrease quantity"
+                              aria-label="-"
                               className="px-2 py-1 text-cinnamon-700 hover:bg-sand-100"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -248,7 +252,7 @@ export function CartDrawer() {
                               onClick={() =>
                                 updateQuantity(item.variantId, item.quantity + 1)
                               }
-                              aria-label="Increase quantity"
+                              aria-label="+"
                               className="px-2 py-1 text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -266,10 +270,8 @@ export function CartDrawer() {
               )}
             </div>
 
-            {/* Footer summary */}
             {items.length > 0 && (
               <div className="border-t border-sand-300 bg-card px-5 py-4">
-                {/* Coupon UI ready */}
                 <form onSubmit={handleCouponSubmit} className="mb-4 flex gap-2">
                   <div className="relative flex-1">
                     <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cinnamon-400" />
@@ -278,8 +280,8 @@ export function CartDrawer() {
                       onChange={(e) =>
                         setCouponCode(e.target.value.toUpperCase())
                       }
-                      placeholder="Coupon code (optional)"
-                      aria-label="Coupon code"
+                      placeholder={t("couponPlaceholder")}
+                      aria-label={t("couponPlaceholder")}
                       className="h-9 bg-cream-50 pl-8 text-xs"
                     />
                   </div>
@@ -289,25 +291,25 @@ export function CartDrawer() {
                     size="sm"
                     className="h-9"
                   >
-                    Apply
+                    {tCommon("apply")}
                   </Button>
                 </form>
 
                 <dl className="space-y-1.5 text-sm">
                   <div className="flex justify-between text-cinnamon-500">
-                    <dt>Total spice weight</dt>
-                    <dd>{formatWeight(totalWeightGram)}</dd>
+                    <dt>{t("totalWeight")}</dt>
+                    <dd>{formatWeight(totalWeightGram, locale)}</dd>
                   </div>
                   <div className="flex justify-between text-cinnamon-500">
-                    <dt>Subtotal</dt>
+                    <dt>{t("subtotal")}</dt>
                     <dd>{formatInr(subtotalPaise)}</dd>
                   </div>
                   <div className="flex justify-between text-cinnamon-500">
-                    <dt>India Post shipping (est.)</dt>
+                    <dt>{t("shippingEst")}</dt>
                     <dd>
                       {shippingPaise === 0 ? (
                         <span className="font-semibold text-cardamom-600">
-                          FREE
+                          {tCommon("free")}
                         </span>
                       ) : (
                         formatInr(shippingPaise)
@@ -315,7 +317,7 @@ export function CartDrawer() {
                     </dd>
                   </div>
                   <div className="flex justify-between border-t border-sand-200 pt-2 font-serif text-base font-bold text-cinnamon-700">
-                    <dt>Estimated Total</dt>
+                    <dt>{t("estimatedTotal")}</dt>
                     <dd>{formatInr(totalPaise)}</dd>
                   </div>
                 </dl>
@@ -329,7 +331,7 @@ export function CartDrawer() {
                       router.push("/cart");
                     }}
                   >
-                    View Bag
+                    {t("viewBag")}
                   </Button>
                   <Button
                     type="button"
@@ -345,7 +347,7 @@ export function CartDrawer() {
                       router.push("/checkout");
                     }}
                   >
-                    Checkout
+                    {t("checkout")}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>

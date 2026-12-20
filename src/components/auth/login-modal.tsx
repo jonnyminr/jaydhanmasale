@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { getSession, signIn, useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
   Eye,
@@ -31,18 +32,18 @@ type ModalTab = "login" | "register";
 
 export function LoginModal() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("auth");
   const { update } = useSession();
   const { isOpen, callbackUrl, fromRedirect, closeModal } = useAuthModal();
 
   const [tab, setTab] = React.useState<ModalTab>("login");
 
-  // Phone OTP login state
   const [phone, setPhone] = React.useState("");
   const [otp, setOtp] = React.useState("");
   const [otpSent, setOtpSent] = React.useState(false);
   const [devOtpHint, setDevOtpHint] = React.useState<string | null>(null);
 
-  // New user registration state (Name, Phone, Password, Confirm Password — no username)
   const [regName, setRegName] = React.useState("");
   const [regPhone, setRegPhone] = React.useState("");
   const [regPassword, setRegPassword] = React.useState("");
@@ -156,7 +157,7 @@ export function LoginModal() {
 
     const cleanedPhone = phone.trim();
     if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
+      setError(t("errors.invalidPhone"));
       return;
     }
 
@@ -172,7 +173,7 @@ export function LoginModal() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data?.error || "Could not send OTP.");
+        setError(data?.error || t("errors.otpSendFailed"));
         setIsSubmitting(false);
         return;
       }
@@ -180,9 +181,9 @@ export function LoginModal() {
       setOtpSent(true);
       setOtp("");
       setDevOtpHint(data?.devOtp ?? null);
-      toast.success(`OTP sent to +91 ${cleanedPhone}`);
+      toast.success(t("otpSentToast", { phone: cleanedPhone }));
     } catch {
-      setError("Unable to send OTP right now. Please try again.");
+      setError(t("errors.networkError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -193,7 +194,7 @@ export function LoginModal() {
     setError(null);
 
     if (!/^\d{6}$/.test(otp.trim())) {
-      setError("Please enter the 6-digit OTP.");
+      setError(t("errors.invalidOtp"));
       return;
     }
 
@@ -208,11 +209,9 @@ export function LoginModal() {
 
       if (!result || result.error) {
         if (result?.code === "rate_limited") {
-          setError(
-            "Too many failed attempts. Please wait 15 minutes before trying again."
-          );
+          setError(t("errors.rateLimited"));
         } else {
-          setError("Invalid or expired OTP. Please check and try again.");
+          setError(t("errors.invalidCredentials"));
         }
         setIsSubmitting(false);
         return;
@@ -220,7 +219,7 @@ export function LoginModal() {
 
       await completePostLoginRedirect();
     } catch {
-      setError("Unable to verify OTP right now. Please try again.");
+      setError(t("errors.networkError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -232,19 +231,19 @@ export function LoginModal() {
 
     const cleanedPhone = regPhone.trim();
     if (regName.trim().length < 2) {
-      setError("Please enter your full name (at least 2 characters).");
+      setError(t("errors.nameTooShort"));
       return;
     }
     if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
-      setError("Enter a valid 10-digit Indian mobile number.");
+      setError(t("errors.invalidPhone"));
       return;
     }
     if (regPassword.length < 8) {
-      setError("Password must be at least 8 characters long.");
+      setError(t("errors.passwordTooShort"));
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("errors.passwordMismatch"));
       return;
     }
 
@@ -258,13 +257,14 @@ export function LoginModal() {
           name: regName.trim(),
           phone: cleanedPhone,
           password: regPassword,
+          locale,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data?.error || "Could not create your account.");
+        setError(data?.error || t("errors.createFailed"));
         setIsSubmitting(false);
         return;
       }
@@ -276,17 +276,17 @@ export function LoginModal() {
       });
 
       if (!signInRes || signInRes.error) {
-        toast.success("Account created! Please log in with OTP.");
+        toast.success(t("errors.createdLoginWithOtp"));
         setPhone(cleanedPhone);
         switchTab("login");
         setIsSubmitting(false);
         return;
       }
 
-      toast.success(`Welcome to Jaydhan Masale, ${regName.trim()}!`);
+      toast.success(t("welcomeUserToast", { name: regName.trim() }));
       await completePostLoginRedirect();
     } catch {
-      setError("Unable to create account right now. Please try again.");
+      setError(t("errors.networkError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -303,7 +303,6 @@ export function LoginModal() {
           aria-labelledby="login-modal-title"
           aria-describedby="login-modal-description"
         >
-          {/* Blurred backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -314,7 +313,6 @@ export function LoginModal() {
             aria-hidden="true"
           />
 
-          {/* Modal panel */}
           <motion.div
             ref={modalRef}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -326,16 +324,15 @@ export function LoginModal() {
             <button
               type="button"
               onClick={closeModal}
-              aria-label="Close authentication modal"
+              aria-label={t("closeLabel")}
               className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-cinnamon-400 transition-colors hover:bg-sand-100 hover:text-cinnamon-700"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="mb-5">
-              <BrandLogo />
+              <BrandLogo size="sm" />
 
-              {/* Mode switcher */}
               <div
                 role="tablist"
                 aria-label="Account mode"
@@ -353,7 +350,7 @@ export function LoginModal() {
                       : "text-cinnamon-500 hover:text-cinnamon-700"
                   )}
                 >
-                  Log in with OTP
+                  {t("tabLogin")}
                 </button>
                 <button
                   type="button"
@@ -367,7 +364,7 @@ export function LoginModal() {
                       : "text-cinnamon-500 hover:text-cinnamon-700"
                   )}
                 >
-                  New customer
+                  {t("tabRegister")}
                 </button>
               </div>
 
@@ -375,17 +372,13 @@ export function LoginModal() {
                 id="login-modal-title"
                 className="mt-4 font-serif text-2xl font-bold text-cinnamon-700"
               >
-                {tab === "login"
-                  ? "Sign in with Mobile OTP"
-                  : "Create Your Customer Account"}
+                {tab === "login" ? t("titleLogin") : t("titleRegister")}
               </h2>
               <p
                 id="login-modal-description"
                 className="mt-1 text-sm leading-relaxed text-cinnamon-500"
               >
-                {tab === "login"
-                  ? "Enter your 10-digit Indian mobile number to receive a one-time verification code."
-                  : "New here? Create your account to shop fresh masale and save India Post addresses."}
+                {tab === "login" ? t("descLogin") : t("descRegister")}
               </p>
             </div>
 
@@ -407,7 +400,7 @@ export function LoginModal() {
                       htmlFor="login-phone"
                       className="mb-1.5 block text-sm font-medium text-cinnamon-700"
                     >
-                      Mobile Number
+                      {t("phoneLabel")}
                     </label>
                     <div className="relative flex items-center">
                       <span className="inline-flex h-11 items-center gap-1 rounded-l-xl border border-r-0 border-input bg-sand-100 px-3 text-sm font-semibold text-cinnamon-600">
@@ -443,21 +436,21 @@ export function LoginModal() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Sending OTP...
+                        {t("sendingOtp")}
                       </>
                     ) : (
-                      "Send OTP"
+                      t("sendOtp")
                     )}
                   </Button>
 
                   <p className="text-center text-xs text-cinnamon-500">
-                    New customer?{" "}
+                    {t("newCustomerPrompt")}{" "}
                     <button
                       type="button"
                       onClick={() => switchTab("register")}
                       className="font-semibold text-chili-500 hover:underline"
                     >
-                      Create a free account
+                      {t("createFreeLink")}
                     </button>
                   </p>
                 </form>
@@ -468,9 +461,7 @@ export function LoginModal() {
                   noValidate
                 >
                   <div className="flex items-center justify-between rounded-xl border border-sand-300 bg-sand-100 px-3.5 py-2.5 text-xs text-cinnamon-600">
-                    <span>
-                      OTP sent to <strong>+91 {phone}</strong>
-                    </span>
+                    <span>{t("otpSentToast", { phone })}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -481,19 +472,17 @@ export function LoginModal() {
                       }}
                       className="font-semibold text-chili-500 hover:underline"
                     >
-                      Change
+                      {t("changePhone")}
                     </button>
                   </div>
 
                   {devOtpHint && (
                     <div className="rounded-xl border border-turmeric-300 bg-turmeric-50 px-3.5 py-2.5 text-xs text-cinnamon-700">
-                      <span className="font-semibold">Test Mode OTP:</span>{" "}
+                      <span className="font-semibold">{t("testModeOtp")}</span>{" "}
                       <code className="rounded bg-cream-50 px-1.5 py-0.5 font-mono text-sm font-bold text-chili-600">
                         {devOtpHint}
                       </code>{" "}
-                      <span className="text-cinnamon-500">
-                        (shown because no live SMS provider is configured)
-                      </span>
+                      <span className="text-cinnamon-500">{t("noSmsNote")}</span>
                     </div>
                   )}
 
@@ -502,7 +491,7 @@ export function LoginModal() {
                       htmlFor="login-otp"
                       className="mb-1.5 block text-sm font-medium text-cinnamon-700"
                     >
-                      6-Digit OTP
+                      {t("otpLabel")}
                     </label>
                     <div className="relative">
                       <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cinnamon-400" />
@@ -518,7 +507,7 @@ export function LoginModal() {
                         onChange={(e) =>
                           setOtp(e.target.value.replace(/\D/g, ""))
                         }
-                        placeholder="Enter 6-digit OTP"
+                        placeholder={t("otpPlaceholder")}
                         disabled={isSubmitting}
                         className="pl-10 tracking-[0.25em] font-semibold"
                         required
@@ -535,10 +524,10 @@ export function LoginModal() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Verifying...
+                        {t("loggingIn")}
                       </>
                     ) : (
-                      "Verify & Log in"
+                      t("loginBtn")
                     )}
                   </Button>
 
@@ -549,14 +538,14 @@ export function LoginModal() {
                       onClick={() => void handleSendOtp()}
                       className="font-semibold text-chili-500 hover:underline disabled:opacity-50"
                     >
-                      Resend OTP
+                      {t("resendOtp")}
                     </button>
                     <button
                       type="button"
                       onClick={() => switchTab("register")}
                       className="hover:underline"
                     >
-                      Create account
+                      {t("tabRegister")}
                     </button>
                   </div>
                 </form>
@@ -572,7 +561,7 @@ export function LoginModal() {
                     htmlFor="reg-name"
                     className="mb-1 block text-sm font-medium text-cinnamon-700"
                   >
-                    Full Name
+                    {t("nameLabel")}
                   </label>
                   <Input
                     ref={nameInputRef}
@@ -582,7 +571,7 @@ export function LoginModal() {
                     autoComplete="name"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
-                    placeholder="e.g. Priya Deshmukh"
+                    placeholder={t("namePlaceholder")}
                     disabled={isSubmitting}
                     required
                   />
@@ -593,7 +582,7 @@ export function LoginModal() {
                     htmlFor="reg-phone"
                     className="mb-1 block text-sm font-medium text-cinnamon-700"
                   >
-                    Mobile Number
+                    {t("phoneLabel")}
                   </label>
                   <div className="relative flex items-center">
                     <span className="inline-flex h-11 items-center gap-1 rounded-l-xl border border-r-0 border-input bg-sand-100 px-3 text-sm font-semibold text-cinnamon-600">
@@ -623,9 +612,9 @@ export function LoginModal() {
                     htmlFor="reg-password"
                     className="mb-1 block text-sm font-medium text-cinnamon-700"
                   >
-                    Password{" "}
+                    {t("passwordLabel")}{" "}
                     <span className="text-xs font-normal text-cinnamon-400">
-                      (min 8 characters)
+                      {t("minChars")}
                     </span>
                   </label>
                   <div className="relative">
@@ -636,7 +625,7 @@ export function LoginModal() {
                       autoComplete="new-password"
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="Create a strong password"
+                      placeholder={t("passwordPlaceholder")}
                       disabled={isSubmitting}
                       className="pr-11"
                       required
@@ -645,7 +634,7 @@ export function LoginModal() {
                       type="button"
                       onClick={() => setShowRegPassword((prev) => !prev)}
                       aria-label={
-                        showRegPassword ? "Hide password" : "Show password"
+                        showRegPassword ? t("hidePassword") : t("showPassword")
                       }
                       className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-cinnamon-400 transition-colors hover:bg-sand-100 hover:text-cinnamon-700"
                     >
@@ -663,7 +652,7 @@ export function LoginModal() {
                     htmlFor="reg-confirm-password"
                     className="mb-1 block text-sm font-medium text-cinnamon-700"
                   >
-                    Confirm Password
+                    {t("confirmPasswordLabel")}
                   </label>
                   <Input
                     id="reg-confirm-password"
@@ -672,7 +661,7 @@ export function LoginModal() {
                     autoComplete="new-password"
                     value={regConfirmPassword}
                     onChange={(e) => setRegConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
+                    placeholder={t("confirmPasswordPlaceholder")}
                     disabled={isSubmitting}
                     required
                   />
@@ -687,24 +676,24 @@ export function LoginModal() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Creating account...
+                      {t("creating")}
                     </>
                   ) : (
                     <>
                       <UserPlus className="h-4 w-4" />
-                      Create Account &amp; Enter Store
+                      {t("createAccountBtn")}
                     </>
                   )}
                 </Button>
 
                 <p className="text-center text-xs text-cinnamon-500">
-                  Already have an account?{" "}
+                  {t("alreadyHaveAccount")}{" "}
                   <button
                     type="button"
                     onClick={() => switchTab("login")}
                     className="font-semibold text-chili-500 hover:underline"
                   >
-                    Log in with OTP
+                    {t("tabLogin")}
                   </button>
                 </p>
               </form>
@@ -712,7 +701,7 @@ export function LoginModal() {
 
             <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-sand-200 pt-4 text-xs text-cinnamon-400">
               <Lock className="h-3.5 w-3.5 text-cardamom-500" />
-              <span>30-day encrypted session &bull; Press Esc to return to page</span>
+              <span>{t("sessionFooterNote")}</span>
             </div>
           </motion.div>
         </div>

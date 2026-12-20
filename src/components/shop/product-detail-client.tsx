@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Award,
   Check,
@@ -21,7 +22,6 @@ import { SpiceImage } from "@/components/shared/spice-image";
 import { PincodeChecker } from "@/components/shop/pincode-checker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
 import { formatInr, formatWeight } from "@/lib/format";
 import type { ProductDTO } from "@/server/services/catalog-service";
 import { useCartStore } from "@/store/cart-store";
@@ -39,6 +39,9 @@ export function ProductDetailClient({
   const router = useRouter();
   const { status } = useSession();
   const { openModal } = useAuthModal();
+  const t = useTranslations("product");
+  const tShop = useTranslations("shop");
+  const locale = useLocale();
   const addItem = useCartStore((s) => s.addItem);
 
   const initialVariant =
@@ -57,15 +60,15 @@ export function ProductDetailClient({
       {
         id: "main",
         src: product.imageUrl,
-        label: `${product.name} — Fresh Batch`,
+        label: product.name,
       },
       {
         id: "dabba",
         src: "/images/spices/hero-thali.svg",
-        label: "Packed in Moisture-Lock Pouches",
+        label: t("pouchSpec"),
       },
     ],
-    [product.imageUrl, product.name]
+    [product.imageUrl, product.name, t]
   );
 
   const [activeSlideIndex, setActiveSlideIndex] = React.useState(0);
@@ -77,7 +80,11 @@ export function ProductDetailClient({
   const isOutOfStock = !activeVariant || activeVariant.stock <= 0;
 
   React.useEffect(() => {
-    if (activeVariant && quantity > activeVariant.stock && activeVariant.stock > 0) {
+    if (
+      activeVariant &&
+      quantity > activeVariant.stock &&
+      activeVariant.stock > 0
+    ) {
       setQuantity(activeVariant.stock);
     } else if (activeVariant && activeVariant.stock > 0 && quantity < 1) {
       setQuantity(1);
@@ -108,7 +115,11 @@ export function ProductDetailClient({
     if (!addSelectedToCart() || !activeVariant) return;
     setAddedFeedback(true);
     toast.success(
-      `Added ${quantity} × ${product.name} (${formatWeight(activeVariant.weightGram)}) to bag`
+      t("addedToast", {
+        qty: quantity,
+        name: product.name,
+        weight: formatWeight(activeVariant.weightGram, locale),
+      })
     );
     window.setTimeout(() => setAddedFeedback(false), 1400);
   }
@@ -126,7 +137,6 @@ export function ProductDetailClient({
 
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      {/* Left: Image Gallery */}
       <div className="lg:col-span-6">
         <div className="overflow-hidden rounded-2xl border border-sand-300 bg-card p-3 shadow-warm">
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-sand-100">
@@ -141,19 +151,18 @@ export function ProductDetailClient({
             {product.isFeatured && (
               <Badge variant="turmeric" className="absolute left-4 top-4 shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-chili-500" />
-                Small-Batch Signature
+                {tShop("signature")}
               </Badge>
             )}
           </div>
 
-          {/* Thumbnail selector */}
           <div className="mt-3 grid grid-cols-4 gap-3">
             {gallerySlides.map((slide, idx) => (
               <button
                 key={slide.id}
                 type="button"
                 onClick={() => setActiveSlideIndex(idx)}
-                aria-label={`View image: ${slide.label}`}
+                aria-label={slide.label}
                 className={cn(
                   "relative aspect-[4/5] overflow-hidden rounded-xl border-2 bg-sand-100 transition-all",
                   idx === activeSlideIndex
@@ -174,7 +183,6 @@ export function ProductDetailClient({
         </div>
       </div>
 
-      {/* Right: Product Info & Purchase Controls */}
       <div className="flex flex-col space-y-6 lg:col-span-6">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-chili-500">
@@ -196,11 +204,10 @@ export function ProductDetailClient({
           </p>
         </div>
 
-        {/* Price & Stock Status */}
         <div className="flex flex-wrap items-baseline justify-between gap-4 rounded-2xl border border-sand-300 bg-card px-5 py-4 shadow-sm">
           <div>
             <span className="text-xs font-medium uppercase tracking-wider text-cinnamon-400">
-              MRP (Inclusive of all taxes)
+              {t("mrpNote")}
             </span>
             <div className="mt-0.5 flex items-baseline gap-2.5">
               <span className="font-serif text-3xl font-bold text-cinnamon-700">
@@ -208,7 +215,7 @@ export function ProductDetailClient({
               </span>
               {activeVariant && (
                 <span className="text-sm font-medium text-cinnamon-400">
-                  / {formatWeight(activeVariant.weightGram)}
+                  / {formatWeight(activeVariant.weightGram, locale)}
                 </span>
               )}
             </div>
@@ -216,39 +223,36 @@ export function ProductDetailClient({
 
           <div className="text-right">
             {isOutOfStock ? (
-              <Badge variant="chili">Out of Stock</Badge>
+              <Badge variant="chili">{t("outOfStock")}</Badge>
             ) : activeVariant.stock <= 8 ? (
               <Badge variant="turmeric">
-                Low Stock ({activeVariant.stock} packs left)
+                {t("lowStock", { count: activeVariant.stock })}
               </Badge>
             ) : (
               <Badge variant="cardamom">
-                In Stock ({activeVariant.stock} packs ready)
+                {t("inStock", { count: activeVariant.stock })}
               </Badge>
             )}
             {activeVariant && (
               <p className="mt-1 text-xs text-cinnamon-400">
-                SKU: {activeVariant.sku}
+                {t("skuLabel", { sku: activeVariant.sku })}
               </p>
             )}
           </div>
         </div>
 
-        {/* Weight Selector */}
         <div>
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-cinnamon-700">
-              Select Pack Weight
+              {t("selectWeight")}
             </span>
-            <span className="text-xs text-cinnamon-400">
-              100g &amp; 1kg moisture-barrier pouches
-            </span>
+            <span className="text-xs text-cinnamon-400">{t("pouchSpec")}</span>
           </div>
 
           <div
             className="mt-2.5 grid grid-cols-2 gap-2.5"
             role="radiogroup"
-            aria-label="Pack weight options"
+            aria-label={t("selectWeight")}
           >
             {product.variants.map((variant) => {
               const selected = variant.id === activeVariant?.id;
@@ -269,14 +273,14 @@ export function ProductDetailClient({
                   )}
                 >
                   <span className="text-sm font-bold text-cinnamon-700">
-                    {formatWeight(variant.weightGram)}
+                    {formatWeight(variant.weightGram, locale)}
                   </span>
                   <span className="mt-0.5 text-xs font-medium text-cinnamon-500">
                     {formatInr(variant.priceInr)}
                   </span>
                   {depleted && (
                     <span className="mt-1 text-[10px] font-semibold uppercase text-chili-600">
-                      Sold out
+                      {t("soldOutBadge")}
                     </span>
                   )}
                 </button>
@@ -285,14 +289,13 @@ export function ProductDetailClient({
           </div>
         </div>
 
-        {/* Quantity Stepper + Add to Cart / Buy Now */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="inline-flex h-12 items-center justify-between rounded-xl border border-sand-300 bg-card px-2 sm:w-36">
             <button
               type="button"
               disabled={isOutOfStock || quantity <= 1}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              aria-label="Decrease quantity"
+              aria-label="-"
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
             >
               <Minus className="h-4 w-4" />
@@ -317,7 +320,7 @@ export function ProductDetailClient({
                   activeVariant ? Math.min(activeVariant.stock, q + 1) : q
                 )
               }
-              aria-label="Increase quantity"
+              aria-label="+"
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
             >
               <Plus className="h-4 w-4" />
@@ -335,12 +338,12 @@ export function ProductDetailClient({
             {addedFeedback ? (
               <>
                 <Check className="h-4 w-4" />
-                Added to Bag
+                {t("addedToBag")}
               </>
             ) : (
               <>
                 <ShoppingBag className="h-4 w-4" />
-                Add to Cart
+                {t("addToCart")}
               </>
             )}
           </Button>
@@ -354,19 +357,17 @@ export function ProductDetailClient({
             className="flex-1"
           >
             <Zap className="h-4 w-4" />
-            Buy Now
+            {t("buyNow")}
           </Button>
         </div>
 
-        {/* Pincode Checker */}
         <PincodeChecker />
 
-        {/* Ingredients, Usage, Shelf Life & FSSAI */}
         <div className="space-y-4 rounded-2xl border border-sand-300 bg-card p-5 shadow-sm">
           <div>
             <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-cinnamon-700">
               <Leaf className="h-4 w-4 text-cardamom-500" />
-              Ingredients
+              {t("ingredients")}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-cinnamon-500">
               {product.ingredients}
@@ -377,7 +378,7 @@ export function ProductDetailClient({
             <div className="border-t border-sand-200 pt-4">
               <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-cinnamon-700">
                 <Sparkles className="h-4 w-4 text-turmeric-600" />
-                Chef&apos;s Usage Tip
+                {t("usageTips")}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-cinnamon-500">
                 {product.usageTips}
@@ -389,8 +390,10 @@ export function ProductDetailClient({
             <div className="flex items-start gap-2">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-cinnamon-400" />
               <div>
-                <p className="font-semibold text-cinnamon-700">Shelf Life</p>
-                <p>{product.shelfLife || "12 months from packaging"}</p>
+                <p className="font-semibold text-cinnamon-700">
+                  {t("shelfLife")}
+                </p>
+                <p>{product.shelfLife || t("defaultShelfLife")}</p>
               </div>
             </div>
 
@@ -398,19 +401,16 @@ export function ProductDetailClient({
               <Award className="mt-0.5 h-4 w-4 shrink-0 text-cardamom-500" />
               <div>
                 <p className="font-semibold text-cinnamon-700">
-                  FSSAI &amp; Batch Purity
+                  {t("fssaiBatch")}
                 </p>
-                <p>Lic. No. {fssaiNumber} &bull; {siteConfig.trustSignals[0]}</p>
+                <p>{t("fssaiLine", { fssai: fssaiNumber })}</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 rounded-xl bg-sand-100 px-3.5 py-2.5 text-xs text-cinnamon-600">
             <ShieldCheck className="h-4 w-4 shrink-0 text-cardamom-600" />
-            <span>
-              Packed hygienically in small batches. Easy replacement if seal is
-              damaged in transit.
-            </span>
+            <span>{t("hygieneNote")}</span>
           </div>
         </div>
       </div>

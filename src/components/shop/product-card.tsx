@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { SpiceImage } from "@/components/shared/spice-image";
@@ -19,6 +20,8 @@ interface ProductCardProps {
 
 export function ProductCard({ product, initialWeight }: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
+  const t = useTranslations("shop");
+  const locale = useLocale();
 
   const defaultVariant =
     (initialWeight
@@ -35,7 +38,9 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
 
   React.useEffect(() => {
     if (initialWeight) {
-      const match = product.variants.find((v) => v.weightGram === initialWeight);
+      const match = product.variants.find(
+        (v) => v.weightGram === initialWeight
+      );
       if (match) setSelectedVariantId(match.id);
     }
   }, [initialWeight, product.variants]);
@@ -68,7 +73,10 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
 
     setJustAdded(true);
     toast.success(
-      `Added ${product.name} (${formatWeight(activeVariant.weightGram)}) to bag`
+      t("addedToast", {
+        name: product.name,
+        weight: formatWeight(activeVariant.weightGram, locale),
+      })
     );
     window.setTimeout(() => setJustAdded(false), 1200);
   }
@@ -90,17 +98,20 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
         <div className="absolute left-2 top-2 hidden flex-wrap gap-1.5 sm:left-3 sm:top-3 sm:flex">
           {product.isFeatured && (
             <Badge variant="turmeric" className="shadow-sm">
-              Signature
+              {t("signature")}
             </Badge>
           )}
           {isOutOfStock && (
             <Badge variant="chili" className="shadow-sm">
-              Out of stock
+              {t("outOfStock")}
             </Badge>
           )}
           {isLowStock && (
-            <Badge variant="outline" className="bg-cream-50/95 text-chili-600 shadow-sm">
-              Only {activeVariant.stock} left
+            <Badge
+              variant="outline"
+              className="bg-cream-50/95 text-chili-600 shadow-sm"
+            >
+              {t("onlyLeft", { count: activeVariant.stock })}
             </Badge>
           )}
         </div>
@@ -127,9 +138,8 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
           {product.description}
         </p>
 
-        {/* Interactive weight selector */}
         <div className="mt-2.5 sm:mt-4">
-          <span className="sr-only">Choose pack weight</span>
+          <span className="sr-only">{t("weightLabel")}</span>
           <div className="flex flex-wrap gap-1 sm:gap-1.5">
             {product.variants.map((variant) => {
               const selected = variant.id === activeVariant?.id;
@@ -148,7 +158,7 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
                     depleted && !selected && "opacity-50 line-through"
                   )}
                 >
-                  {formatWeight(variant.weightGram)}
+                  {formatWeight(variant.weightGram, locale)}
                 </button>
               );
             })}
@@ -158,7 +168,8 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
         <div className="mt-auto flex flex-col gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-sand-200 sm:pt-4">
           <div className="sm:pt-1">
             <span className="hidden text-[11px] uppercase tracking-wider text-cinnamon-400 sm:block">
-              {activeVariant ? formatWeight(activeVariant.weightGram) : ""} Pack
+              {activeVariant ? formatWeight(activeVariant.weightGram, locale) : ""}{" "}
+              {t("packSuffix")}
             </span>
             <span className="font-serif text-base font-bold text-chili-500 sm:text-lg sm:text-cinnamon-700">
               {activeVariant ? formatInr(activeVariant.priceInr) : "—"}
@@ -176,12 +187,12 @@ export function ProductCard({ product, initialWeight }: ProductCardProps) {
             {justAdded ? (
               <>
                 <Check className="h-3.5 w-3.5" />
-                Added
+                {t("added")}
               </>
             ) : (
               <>
                 <ShoppingBag className="h-3.5 w-3.5" />
-                {isOutOfStock ? "Sold out" : "Add"}
+                {isOutOfStock ? t("soldOut") : t("add")}
               </>
             )}
           </Button>

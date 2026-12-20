@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { createRealtimeClient, type SealedLiveQuery } from "@neon/realtime/client";
 import { RealtimeProvider, useLiveQuery } from "@neon/realtime-react";
 import { Radio } from "lucide-react";
@@ -13,6 +14,7 @@ function LiveStockInner({
   sealedQuery: SealedLiveQuery<LiveStockRow>;
   refreshQuery: () => Promise<SealedLiveQuery<LiveStockRow>>;
 }) {
+  const t = useTranslations("shop");
   const { data, status } = useLiveQuery(sealedQuery, { refreshQuery });
 
   const totalPacks = React.useMemo(() => {
@@ -24,7 +26,7 @@ function LiveStockInner({
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-cream-50 px-3 py-1 text-xs text-cinnamon-500">
         <span className="h-2 w-2 rounded-full bg-turmeric-500" />
-        Inventory synced
+        {t("liveStockSynced")}
       </span>
     );
   }
@@ -33,13 +35,14 @@ function LiveStockInner({
     <span className="inline-flex items-center gap-1.5 rounded-full border border-cardamom-200 bg-cardamom-50 px-3 py-1 text-xs font-medium text-cardamom-700">
       <Radio className="h-3.5 w-3.5 animate-pulse text-cardamom-600" />
       {totalPacks !== null
-        ? `Live Stock: ${totalPacks} packs ready`
-        : "Connecting live inventory..."}
+        ? t("liveStockReady", { count: totalPacks })
+        : t("liveStockConnecting")}
     </span>
   );
 }
 
 export function RealtimeStockBadge() {
+  const t = useTranslations("shop");
   const [sealed, setSealed] = React.useState<SealedLiveQuery<LiveStockRow> | null>(
     null
   );
@@ -87,7 +90,7 @@ export function RealtimeStockBadge() {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-cream-50 px-3 py-1 text-xs text-cinnamon-500">
         <span className="h-2 w-2 rounded-full bg-cardamom-500" />
-        Batch inventory live
+        {t("liveStockBatch")}
       </span>
     );
   }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -16,10 +17,12 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import type { SavedAddressItem } from "@/components/checkout/checkout-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatDateLocalized } from "@/lib/format";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indian-states";
 
 const addressFormSchema = z.object({
@@ -52,6 +55,7 @@ interface AccountClientProps {
     phone: string;
     email: string | null;
     role: string;
+    locale: string;
     createdAtIso: string;
   };
   initialAddresses: SavedAddressItem[];
@@ -62,6 +66,9 @@ export function AccountClient({
   initialAddresses,
 }: AccountClientProps) {
   const { update } = useSession();
+  const locale = useLocale();
+  const t = useTranslations("account");
+  const tCommon = useTranslations("common");
 
   const [name, setName] = React.useState(profile.name);
   const [email, setEmail] = React.useState(profile.email ?? "");
@@ -107,6 +114,7 @@ export function AccountClient({
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
+          locale,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -116,7 +124,7 @@ export function AccountClient({
       }
 
       await update();
-      toast.success("Profile updated.");
+      toast.success(t("profileSavedToast"));
     } catch {
       toast.error("Unable to update profile right now.");
     } finally {
@@ -209,11 +217,10 @@ export function AccountClient({
               </div>
               <div>
                 <h2 className="font-serif text-xl font-bold text-cinnamon-700">
-                  Your Profile
+                  {t("profileHeading")}
                 </h2>
                 <p className="text-xs text-cinnamon-400">
-                  Member since{" "}
-                  {new Date(profile.createdAtIso).toLocaleDateString("en-IN", {
+                  {formatDateLocalized(profile.createdAtIso, locale, {
                     month: "short",
                     year: "numeric",
                   })}
@@ -229,7 +236,7 @@ export function AccountClient({
                 htmlFor="account-phone"
                 className="mb-1 block text-xs font-semibold text-cinnamon-700"
               >
-                Registered Mobile Number
+                {t("phoneLabel")}
               </label>
               <div className="relative flex items-center">
                 <Phone className="pointer-events-none absolute left-3 h-4 w-4 text-cinnamon-400" />
@@ -240,6 +247,9 @@ export function AccountClient({
                   className="bg-sand-100 pl-9 text-cinnamon-600"
                 />
               </div>
+              <p className="mt-1 text-[11px] text-cinnamon-400">
+                {t("phoneNote")}
+              </p>
             </div>
 
             <div>
@@ -247,7 +257,7 @@ export function AccountClient({
                 htmlFor="account-name"
                 className="mb-1 block text-xs font-semibold text-cinnamon-700"
               >
-                Full Name
+                {t("nameLabel")}
               </label>
               <Input
                 id="account-name"
@@ -262,8 +272,7 @@ export function AccountClient({
                 htmlFor="account-email"
                 className="mb-1 block text-xs font-semibold text-cinnamon-700"
               >
-                Email Address{" "}
-                <span className="font-normal text-cinnamon-400">(optional)</span>
+                {t("emailLabel")}
               </label>
               <Input
                 id="account-email"
@@ -274,16 +283,28 @@ export function AccountClient({
               />
             </div>
 
+            <div className="rounded-xl border border-sand-200 bg-cream-100/70 p-3.5">
+              <p className="text-xs font-semibold text-cinnamon-700">
+                {t("languageHeading")}
+              </p>
+              <p className="mt-0.5 text-[11px] text-cinnamon-500">
+                {t("languageHelp")}
+              </p>
+              <div className="mt-2.5">
+                <LanguageSwitcher />
+              </div>
+            </div>
+
             <Button type="submit" disabled={savingProfile} className="w-full">
               {savingProfile ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
+                  {t("savingProfile")}
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4" />
-                  Save Profile
+                  {t("saveProfile")}
                 </>
               )}
             </Button>
@@ -298,7 +319,7 @@ export function AccountClient({
             <div className="flex items-center gap-2.5">
               <MapPin className="h-5 w-5 text-chili-500" />
               <h2 className="font-serif text-xl font-bold text-cinnamon-700">
-                Saved India Post Addresses
+                {t("addressesHeading")}
               </h2>
             </div>
 
@@ -309,7 +330,7 @@ export function AccountClient({
               onClick={() => setShowAddForm((prev) => !prev)}
             >
               <Plus className="h-4 w-4" />
-              {showAddForm ? "Cancel" : "Add Address"}
+              {showAddForm ? tCommon("cancel") : t("addAddress")}
             </Button>
           </div>
 
@@ -320,7 +341,7 @@ export function AccountClient({
               noValidate
             >
               <h3 className="font-serif text-lg font-semibold text-cinnamon-700">
-                New Delivery Address
+                {t("addAddress")}
               </h3>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -329,7 +350,7 @@ export function AccountClient({
                     htmlFor="acc-addr-name"
                     className="mb-1 block text-xs font-semibold text-cinnamon-700"
                   >
-                    Full Name
+                    {t("form.fullName")}
                   </label>
                   <Input id="acc-addr-name" {...register("fullName")} />
                   {errors.fullName && (
@@ -344,7 +365,7 @@ export function AccountClient({
                     htmlFor="acc-addr-phone"
                     className="mb-1 block text-xs font-semibold text-cinnamon-700"
                   >
-                    10-Digit Mobile
+                    {t("form.phone")}
                   </label>
                   <Input
                     id="acc-addr-phone"
@@ -365,7 +386,7 @@ export function AccountClient({
                   htmlFor="acc-addr-line1"
                   className="mb-1 block text-xs font-semibold text-cinnamon-700"
                 >
-                  Flat / House No., Building, Street
+                  {t("form.line1")}
                 </label>
                 <Input id="acc-addr-line1" {...register("line1")} />
                 {errors.line1 && (
@@ -380,10 +401,7 @@ export function AccountClient({
                   htmlFor="acc-addr-line2"
                   className="mb-1 block text-xs font-semibold text-cinnamon-700"
                 >
-                  Landmark / Area{" "}
-                  <span className="font-normal text-cinnamon-400">
-                    (optional)
-                  </span>
+                  {t("form.line2")}
                 </label>
                 <Input id="acc-addr-line2" {...register("line2")} />
               </div>
@@ -394,7 +412,7 @@ export function AccountClient({
                     htmlFor="acc-addr-city"
                     className="mb-1 block text-xs font-semibold text-cinnamon-700"
                   >
-                    City / Town
+                    {t("form.city")}
                   </label>
                   <Input id="acc-addr-city" {...register("city")} />
                   {errors.city && (
@@ -409,7 +427,7 @@ export function AccountClient({
                     htmlFor="acc-addr-state"
                     className="mb-1 block text-xs font-semibold text-cinnamon-700"
                   >
-                    State / UT
+                    {t("form.state")}
                   </label>
                   <select
                     id="acc-addr-state"
@@ -429,7 +447,7 @@ export function AccountClient({
                     htmlFor="acc-addr-pin"
                     className="mb-1 block text-xs font-semibold text-cinnamon-700"
                   >
-                    6-Digit Pincode
+                    {t("form.pincode")}
                   </label>
                   <Input
                     id="acc-addr-pin"
@@ -451,17 +469,17 @@ export function AccountClient({
                   {...register("isDefault")}
                   className="h-4 w-4 rounded accent-chili-500"
                 />
-                Set as default delivery address
+                {t("form.setDefault")}
               </label>
 
               <Button type="submit" disabled={savingAddress}>
                 {savingAddress ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving...
+                    {t("savingProfile")}
                   </>
                 ) : (
-                  "Save Address"
+                  t("saveAddress")
                 )}
               </Button>
             </form>
@@ -471,11 +489,7 @@ export function AccountClient({
             <div className="mt-6 rounded-2xl border border-dashed border-sand-300 bg-cream-100/60 p-8 text-center">
               <MapPin className="mx-auto h-8 w-8 text-cinnamon-400" />
               <p className="mt-3 font-serif text-lg font-semibold text-cinnamon-700">
-                No Saved Addresses Yet
-              </p>
-              <p className="mt-1 text-xs text-cinnamon-500">
-                Add your home or office address with a 6-digit Indian pincode
-                for faster India Post checkout.
+                {t("noAddresses")}
               </p>
             </div>
           ) : (
@@ -493,7 +507,7 @@ export function AccountClient({
                           {addr.fullName}
                         </h3>
                         {addr.isDefault && (
-                          <Badge variant="turmeric">Default</Badge>
+                          <Badge variant="turmeric">{t("defaultBadge")}</Badge>
                         )}
                       </div>
                       <p className="mt-2 text-xs leading-relaxed text-cinnamon-600">
@@ -503,7 +517,7 @@ export function AccountClient({
                         {addr.city}, {addr.state} -{" "}
                         <strong>{addr.pincode}</strong>
                         <br />
-                        Phone: +91 {addr.phone}
+                        +91 {addr.phone}
                       </p>
                     </div>
 
@@ -516,11 +530,11 @@ export function AccountClient({
                           className="inline-flex items-center gap-1 text-xs font-semibold text-cardamom-700 hover:underline disabled:opacity-50"
                         >
                           <Star className="h-3.5 w-3.5" />
-                          Set Default
+                          {t("setDefault")}
                         </button>
                       ) : (
                         <span className="text-[11px] font-medium text-cinnamon-400">
-                          Primary Address
+                          {t("defaultBadge")}
                         </span>
                       )}
 
@@ -528,11 +542,11 @@ export function AccountClient({
                         type="button"
                         disabled={busy}
                         onClick={() => void handleDeleteAddress(addr.id)}
-                        aria-label={`Delete address for ${addr.fullName}`}
+                        aria-label={`${t("deleteAddress")} ${addr.fullName}`}
                         className="inline-flex items-center gap-1 text-xs font-medium text-chili-600 hover:underline disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Remove
+                        {t("deleteAddress")}
                       </button>
                     </div>
                   </div>

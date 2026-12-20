@@ -9,6 +9,7 @@ declare module "next-auth" {
       phone: string;
       username?: string | null;
       role: Role;
+      locale?: string;
     } & DefaultSession["user"];
   }
 
@@ -18,6 +19,7 @@ declare module "next-auth" {
     phone: string;
     username?: string | null;
     role: Role;
+    locale?: string;
   }
 }
 
@@ -27,5 +29,6 @@ declare module "next-auth/jwt" {
     phone: string;
     username?: string | null;
     role: Role;
+    locale?: string;
   }
 }

@@ -124,8 +124,18 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: [
+          "var(--font-serif)",
+          "var(--font-serif-dev)",
+          "Georgia",
+          "serif",
+        ],
+        sans: [
+          "var(--font-sans)",
+          "var(--font-sans-dev)",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       borderRadius: {
         lg: "var(--radius)",

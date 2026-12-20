@@ -33,6 +33,7 @@ export const registerSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters")
     .max(128),
+  locale: z.enum(["en", "hi", "mr"]).optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -93,6 +94,7 @@ export async function verifyPhoneOtp(phone: string, otp: string) {
       phone: true,
       username: true,
       role: true,
+      locale: true,
     },
   });
 
@@ -142,6 +144,7 @@ export async function verifyPhonePassword(phone: string, password: string) {
       username: true,
       passwordHash: true,
       role: true,
+      locale: true,
     },
   });
 
@@ -160,6 +163,7 @@ export async function verifyPhonePassword(phone: string, password: string) {
     phone: user.phone,
     username: user.username,
     role: user.role,
+    locale: user.locale,
   };
 }
 
@@ -194,12 +198,14 @@ export async function createCustomerAccount(input: RegisterInput) {
       email: parsed.email || null,
       passwordHash,
       role: "CUSTOMER",
+      locale: parsed.locale ?? "en",
     },
     select: {
       id: true,
       name: true,
       phone: true,
       role: true,
+      locale: true,
     },
   });
 }

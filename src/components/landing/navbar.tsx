@@ -3,19 +3,21 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { Menu, Search, ShoppingCart, User, X } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserMenu } from "@/components/shared/user-menu";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
 import { useActiveCartItems, useCartStore } from "@/store/cart-store";
 import { cn } from "@/lib/utils";
 
 export function LandingNavbar() {
   const { data: session, status } = useSession();
   const { openModal } = useAuthModal();
+  const tNav = useTranslations("nav");
   const bindUser = useCartStore((s) => s.bindUser);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const cartItems = useActiveCartItems();
@@ -44,6 +46,14 @@ export function LandingNavbar() {
     ? cartItems.reduce((sum, item) => sum + item.quantity, 0)
     : 0;
 
+  const navLinks = [
+    { label: tNav("featured"), href: "#featured" },
+    { label: tNav("categories"), href: "#categories" },
+    { label: tNav("ourStory"), href: "#story" },
+    { label: tNav("whyUs"), href: "#why-us" },
+    { label: tNav("faq"), href: "#faq" },
+  ];
+
   return (
     <header
       className={cn(
@@ -53,40 +63,39 @@ export function LandingNavbar() {
           : "border-b border-sand-200/60 bg-cream-100/90 backdrop-blur-sm lg:border-transparent lg:bg-transparent"
       )}
     >
-      {/* Top announcement strip */}
-      <div className="bg-cinnamon-700 px-4 py-1.5 text-center text-[11px] font-medium text-cream-100 sm:text-xs">
-        <span className="sm:hidden">
-          Free India Post delivery on orders above Rs. 999
-        </span>
-        <span className="hidden sm:inline">
-          Free India Post delivery on orders above Rs. 999 &bull; 100% pure, stone-ground masale
-        </span>
+      {/* Top announcement & language strip */}
+      <div className="bg-cinnamon-700 px-3 py-1.5 text-[11px] font-medium text-cream-100 sm:text-xs">
+        <div className="container flex flex-wrap items-center justify-between gap-2 px-0 sm:px-4">
+          <span className="truncate sm:hidden">{tNav("mobileAnnouncement")}</span>
+          <span className="hidden sm:inline">{tNav("announcement")}</span>
+          <LanguageSwitcher variant="dark" compact />
+        </div>
       </div>
 
-      {/* Mobile Header (< lg): Hamburger left, centered Brand title, Search & Cart right */}
-      <div className="container flex h-16 items-center justify-between gap-2 lg:hidden">
+      {/* Mobile Header (< lg): Hamburger left, dead-center Brand logo, Search & Cart right */}
+      <div className="container grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-cinnamon-700 hover:bg-sand-100"
+          aria-label={mobileMenuOpen ? tNav("closeMenu") : tNav("openMenu")}
+          className="inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-xl text-cinnamon-700 hover:bg-sand-100"
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
 
         <Link
           href="/"
-          aria-label="Go to Jaydhan Masale home page"
-          className="flex items-center justify-center rounded-xl focus-visible:outline-none"
+          aria-label="Jaydhan Masale"
+          className="flex items-center justify-center justify-self-center rounded-xl focus-visible:outline-none"
         >
           <BrandLogo size="sm" />
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 justify-self-end">
           <Link
             href="/shop?focus=search"
-            aria-label="Search spices"
+            aria-label={tNav("searchSpices")}
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-cinnamon-700 hover:bg-sand-100"
           >
             <Search className="h-5 w-5" />
@@ -95,7 +104,7 @@ export function LandingNavbar() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label={`Open spice bag (${itemCount} items)`}
+            aria-label={`${tNav("spiceBag")} (${itemCount})`}
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-cinnamon-700 hover:bg-sand-100"
           >
             <ShoppingCart className="h-5 w-5" />
@@ -114,8 +123,8 @@ export function LandingNavbar() {
           <BrandLogo showTagline />
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-7">
-          {siteConfig.navLinks.map((link) => (
+        <nav aria-label="Primary navigation" className="flex items-center gap-6">
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -128,14 +137,14 @@ export function LandingNavbar() {
             href="/shop"
             className="text-sm font-semibold text-chili-500 transition-colors hover:text-chili-600"
           >
-            All Masale
+            {tNav("allMasale")}
           </Link>
         </nav>
 
         <div className="flex items-center gap-3">
           <Link
             href="/shop?focus=search"
-            aria-label="Search spices"
+            aria-label={tNav("searchSpices")}
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-300 bg-cream-50/80 text-cinnamon-700 transition-colors hover:bg-sand-100"
           >
             <Search className="h-4 w-4" />
@@ -144,7 +153,7 @@ export function LandingNavbar() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label={`Open spice bag (${itemCount} items)`}
+            aria-label={`${tNav("spiceBag")} (${itemCount})`}
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-300 bg-cream-50/80 text-cinnamon-700 transition-colors hover:bg-sand-100"
           >
             <ShoppingCart className="h-4 w-4" />
@@ -160,11 +169,11 @@ export function LandingNavbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Button asChild size="sm" variant="outline">
-                <Link href="/shop">Shop Masale</Link>
+                <Link href="/shop">{tNav("shopMasale")}</Link>
               </Button>
               <Button type="button" size="sm" onClick={() => openModal()}>
                 <User className="h-4 w-4" />
-                Log in
+                {tNav("login")}
               </Button>
             </div>
           )}
@@ -175,7 +184,7 @@ export function LandingNavbar() {
       {mobileMenuOpen && (
         <div className="border-t border-sand-300 bg-cream-50 px-4 py-4 shadow-warm lg:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
-            {siteConfig.navLinks.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -190,8 +199,11 @@ export function LandingNavbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-xl px-3 py-2.5 text-sm font-semibold text-chili-600 hover:bg-sand-100"
             >
-              Browse All 15 Masale
+              {tNav("allMasale")}
             </Link>
+            <div className="mt-2 flex items-center justify-between border-t border-sand-200 pt-3">
+              <LanguageSwitcher />
+            </div>
             {isLoggedIn ? (
               <div className="mt-2 flex items-center justify-between border-t border-sand-200 pt-3">
                 <Link
@@ -199,7 +211,9 @@ export function LandingNavbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-sm font-semibold text-cinnamon-700"
                 >
-                  {session?.user?.role === "ADMIN" ? "Admin Panel" : "My Orders"}
+                  {session?.user?.role === "ADMIN"
+                    ? tNav("admin")
+                    : tNav("orders")}
                 </Link>
                 <UserMenu />
               </div>
@@ -210,7 +224,7 @@ export function LandingNavbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex items-center justify-center rounded-xl border border-sand-300 bg-cream-100 px-4 py-2.5 text-sm font-semibold text-cinnamon-700"
                 >
-                  Shop Masale
+                  {tNav("shopMasale")}
                 </Link>
                 <button
                   type="button"
@@ -221,7 +235,7 @@ export function LandingNavbar() {
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-chili-500 px-4 py-2.5 text-sm font-semibold text-cream-50"
                 >
                   <User className="h-4 w-4" />
-                  Log in
+                  {tNav("login")}
                 </button>
               </div>
             )}

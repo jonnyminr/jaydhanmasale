@@ -1,17 +1,10 @@
 import * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { cn } from "@/lib/utils";
-
-const POLICY_NAV = [
-  { label: "Shipping Policy", href: "/policies/shipping" },
-  { label: "Refund & Cancellation", href: "/policies/refunds" },
-  { label: "Privacy Policy", href: "/policies/privacy" },
-  { label: "Terms & Conditions", href: "/policies/terms" },
-  { label: "Contact Us", href: "/contact" },
-];
 
 interface PolicyShellProps {
   title: string;
@@ -21,13 +14,23 @@ interface PolicyShellProps {
   children: React.ReactNode;
 }
 
-export function PolicyShell({
+export async function PolicyShell({
   title,
   subtitle,
   activePath,
-  lastUpdated = "December 2026",
+  lastUpdated,
   children,
 }: PolicyShellProps) {
+  const t = await getTranslations("policies");
+
+  const policyNav = [
+    { label: t("nav.shipping"), href: "/policies/shipping" },
+    { label: t("nav.refunds"), href: "/policies/refunds" },
+    { label: t("nav.privacy"), href: "/policies/privacy" },
+    { label: t("nav.terms"), href: "/policies/terms" },
+    { label: t("nav.contact"), href: "/contact" },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col">
       <StoreHeader />
@@ -39,18 +42,17 @@ export function PolicyShell({
             className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-cinnamon-500 hover:text-chili-500"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Spice Shop
+            {t("backToShop")}
           </Link>
 
           <div className="grid gap-8 lg:grid-cols-12">
-            {/* Sidebar nav */}
             <aside className="lg:col-span-4">
               <div className="rounded-2xl border border-sand-300 bg-card p-4 shadow-sm">
                 <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-cinnamon-400">
-                  Store Policies
+                  {t("sidebarHeading")}
                 </p>
-                <nav aria-label="Policy pages" className="flex flex-col gap-1">
-                  {POLICY_NAV.map((item) => (
+                <nav aria-label={t("sidebarHeading")} className="flex flex-col gap-1">
+                  {policyNav.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -68,10 +70,9 @@ export function PolicyShell({
               </div>
             </aside>
 
-            {/* Policy Document */}
             <article className="rounded-2xl border border-sand-300 bg-card p-6 shadow-sm sm:p-10 lg:col-span-8">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-chili-500">
-                Last updated: {lastUpdated}
+                {t("lastUpdated", { date: lastUpdated ?? t("defaultDate") })}
               </p>
               <h1 className="mt-2 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
                 {title}

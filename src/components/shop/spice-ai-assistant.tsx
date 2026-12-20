@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ type PairingState =
   | { kind: "error"; message: string };
 
 export function SpiceAiAssistant() {
+  const t = useTranslations("shop");
   const [query, setQuery] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [result, setResult] = React.useState<PairingState>({ kind: "idle" });
@@ -32,7 +34,7 @@ export function SpiceAiAssistant() {
       if (!res.ok) {
         setResult({
           kind: "error",
-          message: data?.error || "Could not get spice pairing right now.",
+          message: data?.error || t("aiError"),
         });
       } else if (data.status === "credits_required") {
         setResult({
@@ -50,7 +52,7 @@ export function SpiceAiAssistant() {
     } catch {
       setResult({
         kind: "error",
-        message: "Unable to connect to Spice AI assistant.",
+        message: t("aiError"),
       });
     } finally {
       setLoading(false);
@@ -66,11 +68,9 @@ export function SpiceAiAssistant() {
           </div>
           <div>
             <h2 className="font-serif text-base font-bold text-cinnamon-700">
-              Ask Masala Chef (Neon AI Gateway)
+              {t("aiTitle")}
             </h2>
-            <p className="text-xs text-cinnamon-500">
-              Ask which masale pair best with paneer, dal makhani, or weekend biryani.
-            </p>
+            <p className="text-xs text-cinnamon-500">{t("aiSubtitle")}</p>
           </div>
         </div>
 
@@ -78,8 +78,8 @@ export function SpiceAiAssistant() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. What spices for smoky rajma masala?"
-            aria-label="Ask Masala Chef for spice pairings"
+            placeholder={t("aiPlaceholder")}
+            aria-label={t("aiTitle")}
             className="h-10 bg-cream-50"
           />
           <Button
@@ -89,7 +89,7 @@ export function SpiceAiAssistant() {
             disabled={loading || query.trim().length < 2}
             className="h-10 shrink-0 px-4"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ask AI"}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("aiAsk")}
           </Button>
         </form>
       </div>
@@ -98,7 +98,7 @@ export function SpiceAiAssistant() {
         <div className="mt-3 rounded-xl border border-sand-300 bg-cream-50 p-3.5 text-sm leading-relaxed text-cinnamon-700">
           <p className="whitespace-pre-line">{result.advice}</p>
           <p className="mt-1.5 text-[11px] text-cinnamon-400">
-            Powered by Neon AI Gateway ({result.model})
+            {t("aiPoweredBy", { model: result.model })}
           </p>
         </div>
       )}
@@ -115,7 +115,7 @@ export function SpiceAiAssistant() {
                 rel="noreferrer"
                 className="font-semibold text-chili-600 underline"
               >
-                Open Neon Billing
+                {t("aiBilling")}
               </a>
             </>
           )}

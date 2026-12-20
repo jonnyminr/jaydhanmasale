@@ -1,62 +1,40 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PolicyShell } from "@/components/shared/policy-shell";
-import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: `Terms of service governing purchases from ${siteConfig.name}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("policies.terms");
+  return { title: t("title"), description: t("subtitle") };
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const t = await getTranslations("policies.terms");
 
   return (
     <PolicyShell
-      title="Terms & Conditions"
-      subtitle={`Please read these terms carefully before placing an order with ${siteConfig.name}.`}
+      title={t("title")}
+      subtitle={t("subtitle")}
       activePath="/policies/terms"
     >
       <section className="space-y-2">
         <h2 className="font-serif text-xl font-semibold text-cinnamon-700">
-          1. Storefront &amp; Products
+          {t("s1Title")}
         </h2>
-        <p>
-          {siteConfig.name} operates under FSSAI License No.{" "}
-          <strong>{siteConfig.fssaiNumber}</strong>. All spices are natural agricultural
-          products; slight seasonal variations in aroma or shade are natural hallmarks of
-          unbleached, dye-free harvests.
-        </p>
+        <p>{t("s1Body")}</p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-serif text-xl font-semibold text-cinnamon-700">
-          2. Pricing &amp; Availability
+          {t("s2Title")}
         </h2>
-        <p>
-          All prices are listed in Indian Rupees (INR) and are inclusive of applicable
-          taxes. Orders are confirmed only upon successful payment verification through
-          Razorpay. If an item goes out of stock unexpectedly during transaction
-          processing, a full refund is automatically initiated.
-        </p>
+        <p>{t("s2Body")}</p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-serif text-xl font-semibold text-cinnamon-700">
-          3. Account Security
+          {t("s3Title")}
         </h2>
-        <p>
-          Customers are responsible for maintaining the confidentiality of their login
-          credentials and for verifying shipping addresses prior to payment.
-        </p>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="font-serif text-xl font-semibold text-cinnamon-700">
-          4. Governing Law &amp; Jurisdiction
-        </h2>
-        <p>
-          These terms are governed by the laws of India, with exclusive jurisdiction in
-          the courts of {siteConfig.address.city}, {siteConfig.address.state}.
-        </p>
+        <p>{t("s3Body")}</p>
       </section>
     </PolicyShell>
   );

@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { Package, ShieldCheck, ShoppingBag, Store, User } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -17,6 +19,7 @@ export function StoreHeader() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const { openModal } = useAuthModal();
+  const tNav = useTranslations("nav");
   const bindUser = useCartStore((s) => s.bindUser);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const items = useActiveCartItems();
@@ -36,20 +39,30 @@ export function StoreHeader() {
     : 0;
 
   const navItems = [
-    { label: "Shop Masale", href: "/shop", icon: Store },
-    { label: "My Orders", href: "/orders", icon: Package },
+    { label: tNav("shopMasale"), href: "/shop", icon: Store },
+    { label: tNav("orders"), href: "/orders", icon: Package },
     ...(session?.user?.role === "ADMIN"
-      ? [{ label: "Admin", href: "/admin", icon: ShieldCheck }]
+      ? [{ label: tNav("admin"), href: "/admin", icon: ShieldCheck }]
       : []),
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand-300 bg-cream-100/95 backdrop-blur-md">
-      <div className="container flex h-16 items-center justify-between gap-2 md:h-20 md:gap-4">
+      {/* Slim Language & Delivery Utility Strip */}
+      <div className="bg-cinnamon-700 px-3 py-1 text-[11px] font-medium text-cream-100">
+        <div className="container flex items-center justify-center gap-3 px-0 sm:justify-between sm:px-4">
+          <span className="hidden truncate sm:inline">{tNav("announcement")}</span>
+          <LanguageSwitcher variant="dark" compact />
+        </div>
+      </div>
+
+      <div className="container grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 md:flex md:h-20 md:justify-between md:gap-4">
+        <div aria-hidden="true" className="md:hidden" />
+
         <Link
           href="/"
-          className="min-w-0 shrink-0"
-          aria-label="Go to Jaydhan Masale home page"
+          className="min-w-0 shrink-0 justify-self-center md:justify-self-auto"
+          aria-label="Jaydhan Masale"
         >
           <BrandLogo showTagline />
         </Link>
@@ -80,15 +93,15 @@ export function StoreHeader() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3 md:justify-self-auto">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label={`Open shopping bag (${itemCount} items)`}
+            aria-label={`${tNav("spiceBag")} (${itemCount})`}
             className="relative inline-flex h-9 items-center gap-1.5 rounded-xl border border-sand-300 bg-cream-50 px-2.5 text-xs font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100 sm:h-10 sm:gap-2 sm:px-3 sm:text-sm"
           >
             <ShoppingBag className="h-4 w-4 text-chili-500" />
-            <span className="hidden sm:inline">Bag</span>
+            <span className="hidden sm:inline">{tNav("bag")}</span>
             <span
               className={cn(
                 "inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold sm:text-xs",
@@ -108,12 +121,12 @@ export function StoreHeader() {
               type="button"
               size="sm"
               variant="outline"
-              aria-label="Log in"
+              aria-label={tNav("login")}
               onClick={() => openModal()}
               className="h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-3.5"
             >
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Log in</span>
+              <span className="hidden sm:inline">{tNav("login")}</span>
             </Button>
           )}
         </div>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   LayoutDashboard,
@@ -24,6 +25,7 @@ function getInitials(name?: string | null, phone?: string) {
 
 export function UserMenu({ className }: { className?: string }) {
   const { data: session } = useSession();
+  const tNav = useTranslations("nav");
   const user = session?.user;
 
   if (!user) return null;
@@ -36,7 +38,7 @@ export function UserMenu({ className }: { className?: string }) {
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          aria-label="Open account menu"
+          aria-label={tNav("account")}
           className={cn(
             "inline-flex h-9 w-9 items-center justify-center gap-0 rounded-xl border border-sand-300 bg-cream-50 p-0 text-left text-sm font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100 sm:h-auto sm:w-auto sm:justify-start sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3",
             className
@@ -77,7 +79,7 @@ export function UserMenu({ className }: { className?: string }) {
                   className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-chili-600 outline-none transition-colors hover:bg-chili-50 focus:bg-chili-50"
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Admin Dashboard
+                  {tNav("admin")}
                 </Link>
               </DropdownMenu.Item>
             )}
@@ -88,7 +90,7 @@ export function UserMenu({ className }: { className?: string }) {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-cinnamon-700 outline-none transition-colors hover:bg-sand-100 focus:bg-sand-100"
               >
                 <ShoppingBag className="h-4 w-4 text-cinnamon-500" />
-                Browse Masale
+                {tNav("shopMasale")}
               </Link>
             </DropdownMenu.Item>
 
@@ -98,7 +100,7 @@ export function UserMenu({ className }: { className?: string }) {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-cinnamon-700 outline-none transition-colors hover:bg-sand-100 focus:bg-sand-100"
               >
                 <Package className="h-4 w-4 text-cinnamon-500" />
-                My orders
+                {tNav("orders")}
               </Link>
             </DropdownMenu.Item>
 
@@ -108,7 +110,7 @@ export function UserMenu({ className }: { className?: string }) {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-cinnamon-700 outline-none transition-colors hover:bg-sand-100 focus:bg-sand-100"
               >
                 <UserIcon className="h-4 w-4 text-cinnamon-500" />
-                Account &amp; Addresses
+                {tNav("account")}
               </Link>
             </DropdownMenu.Item>
           </div>
@@ -122,7 +124,7 @@ export function UserMenu({ className }: { className?: string }) {
             className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-chili-600 outline-none transition-colors hover:bg-chili-50 focus:bg-chili-50"
           >
             <LogOut className="h-4 w-4" />
-            Log out
+            {tNav("logout")}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

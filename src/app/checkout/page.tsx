@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
 import { Footer } from "@/components/landing/footer";
@@ -7,14 +8,19 @@ import { StoreHeader } from "@/components/shared/store-header";
 import { listUserAddresses } from "@/server/services/address-service";
 import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
-export const metadata: Metadata = {
-  title: "Secure Checkout",
-  description:
-    "Confirm your India Post delivery address and complete payment via Razorpay.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("checkout");
+  return {
+    title: t("title"),
+    description: t("eyebrow"),
+  };
+}
 
 export default async function CheckoutPage() {
-  const session = await auth();
+  const [session, t] = await Promise.all([
+    auth(),
+    getTranslations("checkout"),
+  ]);
   if (!session?.user) {
     redirect("/cart?login=1&callbackUrl=/checkout");
   }
@@ -31,10 +37,10 @@ export default async function CheckoutPage() {
         <div className="container max-w-6xl">
           <div className="mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
-              India Post &bull; Razorpay Checkout
+              {t("eyebrow")}
             </p>
             <h1 className="mt-1 font-serif text-3xl font-bold text-cinnamon-700 sm:text-4xl">
-              Checkout
+              {t("title")}
             </h1>
           </div>
 
