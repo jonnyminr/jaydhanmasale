@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,19 +14,22 @@ import {
 } from "@/server/services/catalog-service";
 
 interface ProductPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   try {
-    const data = await getActiveProductBySlug(params.slug);
+    const { slug } = await params;
+    const data = await getActiveProductBySlug(slug);
+
     if (!data) {
       return { title: "Spice Not Found" };
     }
 
     const { product } = data;
+
     return {
       title: product.name,
       description: product.description,
@@ -40,9 +44,13 @@ export async function generateMetadata({
   }
 }
 
-export default async function ProductDetailPage({ params }: ProductPageProps) {
+export default async function ProductDetailPage({
+  params,
+}: ProductPageProps) {
+  const { slug } = await params;
+
   const [data, storeConfig] = await Promise.all([
-    getActiveProductBySlug(params.slug),
+    getActiveProductBySlug(slug),
     getStoreShippingConfig(),
   ]);
 
@@ -84,13 +92,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
       <main className="flex-1 py-8 md:py-12">
         <div className="container">
-          {/* Product JSON-LD */}
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(productJsonLd),
+            }}
           />
 
-          {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
             className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-cinnamon-400 sm:text-sm"
@@ -98,15 +106,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <Link href="/shop" className="hover:text-chili-500">
               Shop Masale
             </Link>
+
             <ChevronRight className="h-3.5 w-3.5" />
+
             <Link
               href={`/shop?category=${product.category.slug}`}
               className="hover:text-chili-500"
             >
               {product.category.name}
             </Link>
+
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-medium text-cinnamon-700">{product.name}</span>
+
+            <span className="font-medium text-cinnamon-700">
+              {product.name}
+            </span>
           </nav>
 
           <ProductDetailClient
@@ -114,7 +128,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             fssaiNumber={storeConfig.fssaiNumber}
           />
 
-          {/* Related Masale */}
           {related.length > 0 && (
             <section className="mt-16 border-t border-sand-300 pt-12">
               <div className="mb-8 flex items-end justify-between gap-4">
@@ -122,10 +135,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-chili-500">
                     Pair With Your Pantry
                   </p>
+
                   <h2 className="mt-1 font-serif text-2xl font-bold text-cinnamon-700 sm:text-3xl">
                     More in {product.category.name}
                   </h2>
                 </div>
+
                 <Link
                   href={`/shop?category=${product.category.slug}`}
                   className="text-sm font-semibold text-chili-500 hover:underline"

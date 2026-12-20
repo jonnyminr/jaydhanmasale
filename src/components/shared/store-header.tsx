@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Menu, Package, ShieldCheck, ShoppingBag, Store, User, X } from "lucide-react";
+import { Package, ShieldCheck, ShoppingBag, Store, User } from "lucide-react";
 import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -21,7 +21,6 @@ export function StoreHeader() {
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const items = useActiveCartItems();
   const isLoggedIn = status === "authenticated" && Boolean(session?.user);
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -46,12 +45,19 @@ export function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand-300 bg-cream-100/95 backdrop-blur-md">
-      <div className="container flex h-16 items-center justify-between gap-4 md:h-20">
-        <Link href="/" className="shrink-0" aria-label="Go to Jaydhan Masale home page">
+      <div className="container flex h-16 items-center justify-between gap-2 md:h-20 md:gap-4">
+        <Link
+          href="/"
+          className="min-w-0 shrink-0"
+          aria-label="Go to Jaydhan Masale home page"
+        >
           <BrandLogo showTagline />
         </Link>
 
-        <nav aria-label="Store navigation" className="hidden items-center gap-6 md:flex">
+        <nav
+          aria-label="Store navigation"
+          className="hidden items-center gap-4 md:flex lg:gap-6"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -63,7 +69,7 @@ export function StoreHeader() {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-sand-200 text-chili-600 font-semibold"
+                    ? "bg-sand-200 font-semibold text-chili-600"
                     : "text-cinnamon-700 hover:bg-sand-100 hover:text-chili-500"
                 )}
               >
@@ -74,18 +80,18 @@ export function StoreHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label={`Open shopping bag (${itemCount} items)`}
-            className="relative inline-flex h-10 items-center gap-2 rounded-xl border border-sand-300 bg-cream-50 px-3 text-sm font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100"
+            className="relative inline-flex h-9 items-center gap-1.5 rounded-xl border border-sand-300 bg-cream-50 px-2.5 text-xs font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100 sm:h-10 sm:gap-2 sm:px-3 sm:text-sm"
           >
             <ShoppingBag className="h-4 w-4 text-chili-500" />
             <span className="hidden sm:inline">Bag</span>
             <span
               className={cn(
-                "inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold",
+                "inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold sm:text-xs",
                 itemCount > 0
                   ? "bg-chili-500 text-cream-50"
                   : "bg-sand-200 text-cinnamon-600"
@@ -102,58 +108,17 @@ export function StoreHeader() {
               type="button"
               size="sm"
               variant="outline"
+              aria-label="Log in"
               onClick={() => openModal()}
+              className="h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-3.5"
             >
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Log in</span>
             </Button>
           )}
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-300 bg-cream-50 text-cinnamon-700 md:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-sand-300 bg-cream-50 px-4 py-3 shadow-warm md:hidden">
-          <nav aria-label="Mobile store navigation" className="flex flex-col gap-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-cinnamon-700 hover:bg-sand-100"
-                >
-                  <Icon className="h-4 w-4 text-chili-500" />
-                  {item.label}
-                </Link>
-              );
-            })}
-            <Link
-              href="/cart"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-cinnamon-700 hover:bg-sand-100"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <ShoppingBag className="h-4 w-4 text-chili-500" />
-                Spice Bag
-              </span>
-              <span className="rounded-full bg-chili-500 px-2 py-0.5 text-xs font-bold text-cream-50">
-                {itemCount}
-              </span>
-            </Link>
-          </nav>
-        </div>
-      )}
       <CartDrawer />
     </header>
   );

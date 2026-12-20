@@ -38,7 +38,7 @@ export function UserMenu({ className }: { className?: string }) {
           type="button"
           aria-label="Open account menu"
           className={cn(
-            "inline-flex items-center gap-2.5 rounded-xl border border-sand-300 bg-cream-50 py-1.5 pl-1.5 pr-3 text-left text-sm font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100",
+            "inline-flex h-9 w-9 items-center justify-center gap-0 rounded-xl border border-sand-300 bg-cream-50 p-0 text-left text-sm font-medium text-cinnamon-700 shadow-sm transition-colors hover:bg-sand-100 sm:h-auto sm:w-auto sm:justify-start sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3",
             className
           )}
         >

@@ -16,11 +16,11 @@ export function BrandLogo({
   const isLight = variant === "light";
 
   return (
-    <div className={cn("inline-flex items-center gap-3", className)}>
+    <div className={cn("inline-flex items-center gap-2 sm:gap-3", className)}>
       {/* Minimalist mortar, pestle & spice leaf emblem */}
       <div
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-sm sm:h-10 sm:w-10",
           isLight
             ? "border-turmeric-400/40 bg-cinnamon-600/80 text-turmeric-400"
             : "border-turmeric-300 bg-turmeric-100/70 text-chili-500"
@@ -29,7 +29,7 @@ export function BrandLogo({
       >
         <svg
           viewBox="0 0 32 32"
-          className="h-6 w-6"
+          className="h-5 w-5 sm:h-6 sm:w-6"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -55,7 +55,7 @@ export function BrandLogo({
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-serif text-xl font-bold tracking-tight",
+            "font-serif text-lg font-bold tracking-tight sm:text-xl",
             isLight ? "text-cream-100" : "text-cinnamon-700"
           )}
         >
@@ -64,7 +64,7 @@ export function BrandLogo({
         {showTagline && (
           <span
             className={cn(
-              "mt-1 text-[10px] font-medium uppercase tracking-[0.18em]",
+              "mt-1 text-[9px] font-medium uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.18em]",
               isLight ? "text-cream-300" : "text-cinnamon-400"
             )}
           >

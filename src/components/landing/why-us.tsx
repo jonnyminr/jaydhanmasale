@@ -62,11 +62,11 @@ export function WhyUsSection() {
               <FadeIn key={item.title} delay={idx * 0.06}>
                 <div className="flex h-full flex-col rounded-2xl border border-sand-300 bg-card p-4 shadow-sm sm:p-6">
                   <div
-                    className={`hidden h-12 w-12 items-center justify-center rounded-xl border sm:inline-flex ${item.colorClass}`}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${item.colorClass}`}
                   >
-                    <Icon className="h-6 w-6" />
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-base font-bold leading-snug text-cinnamon-700 sm:mt-5 sm:text-xl sm:font-semibold">
+                  <h3 className="mt-3 font-serif text-base font-bold leading-snug text-cinnamon-700 sm:mt-5 sm:text-xl sm:font-semibold">
                     {item.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-cinnamon-500 sm:hidden">
