@@ -40,7 +40,8 @@ const protectedHandler = auth((req) => {
     pathname.startsWith("/api/auth") ||
     pathname === "/api/webhooks/razorpay" ||
     pathname === "/api/realtime/stock" ||
-    pathname === "/api/ai/spice-pairing"
+    pathname === "/api/ai/spice-pairing" ||
+    pathname === "/api/ingredients"
   ) {
     return NextResponse.next();
   }

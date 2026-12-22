@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -18,15 +19,21 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/auth/auth-context";
+import { BlendCartLineDetails } from "@/components/cart/blend-cart-details";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatInr, formatWeight } from "@/lib/format";
 import {
   calculateShippingPaise,
+  calculateShippingParcelWeightGram,
   DEFAULT_SHIPPING_CONFIG,
 } from "@/lib/shipping";
-import { useActiveCartItems, useCartStore } from "@/store/cart-store";
+import {
+  getCartItemKey,
+  useActiveCartItems,
+  useCartStore,
+} from "@/store/cart-store";
 
 export function CartDrawer() {
   const router = useRouter();
@@ -42,6 +49,11 @@ export function CartDrawer() {
   const removeItem = useCartStore((s) => s.removeItem);
 
   const [couponCode, setCouponCode] = React.useState("");
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     if (!drawerOpen) return;
@@ -62,9 +74,16 @@ export function CartDrawer() {
     (sum, item) => sum + item.weightGram * item.quantity,
     0
   );
+  const parcelWeightGram = calculateShippingParcelWeightGram(
+    items.map((item) => ({
+      weightGram: item.weightGram,
+      quantity: item.quantity,
+      isCustomBlend: Boolean(item.customBlendId),
+    }))
+  );
   const shippingPaise = calculateShippingPaise({
     subtotalPaise,
-    totalWeightGram,
+    totalWeightGram: parcelWeightGram,
   });
   const totalPaise = subtotalPaise + shippingPaise;
   const remainingForFree = Math.max(
@@ -88,7 +107,11 @@ export function CartDrawer() {
     );
   }
 
-  return (
+  if (!mounted) {
+    return null;
+  }
+
+  return createPortal(
     <AnimatePresence>
       {drawerOpen && (
         <div
@@ -103,7 +126,7 @@ export function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 bg-cinnamon-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-cinnamon-900/45"
             aria-hidden="true"
           />
 
@@ -112,7 +135,7 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-sand-300 bg-cream-50 shadow-warm-lg"
+            className="relative z-10 flex h-dvh w-full max-w-md flex-col border-l border-sand-300 bg-cream-50 shadow-warm-lg"
           >
             <div className="flex items-center justify-between border-b border-sand-300 px-5 py-4">
               <div className="flex items-center gap-2.5">
@@ -184,13 +207,19 @@ export function CartDrawer() {
                 </div>
               ) : (
                 <ul className="space-y-4">
-                  {items.map((item) => (
+                  {items.map((item) => {
+                    const itemKey = getCartItemKey(item);
+                    const isBlend = item.kind === "blend" || Boolean(item.customBlendId);
+                    const itemHref = isBlend && item.customBlendId
+                      ? `/create-your-masala?edit=${item.customBlendId}`
+                      : `/products/${item.productSlug}`;
+                    return (
                     <li
-                      key={item.variantId}
+                      key={itemKey}
                       className="flex gap-3.5 rounded-2xl border border-sand-300 bg-card p-3 shadow-sm"
                     >
                       <Link
-                        href={`/products/${item.productSlug}`}
+                        href={itemHref}
                         onClick={() => setDrawerOpen(false)}
                         className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-sand-100"
                       >
@@ -205,25 +234,34 @@ export function CartDrawer() {
 
                       <div className="flex flex-1 flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <Link
-                              href={`/products/${item.productSlug}`}
-                              onClick={() => setDrawerOpen(false)}
-                              className="font-serif text-sm font-semibold text-cinnamon-700 hover:text-chili-500"
-                            >
-                              {item.productName}
-                            </Link>
-                            <p className="text-xs text-cinnamon-400">
-                              {t("packLabel", {
-                                weight: formatWeight(item.weightGram, locale),
-                              })}{" "}
-                              &bull; {formatInr(item.priceInr)}
-                            </p>
+                          <div className="min-w-0 flex-1">
+                            {isBlend ? (
+                              <BlendCartLineDetails
+                                item={item}
+                                onNavigate={() => setDrawerOpen(false)}
+                              />
+                            ) : (
+                              <>
+                                <Link
+                                  href={itemHref}
+                                  onClick={() => setDrawerOpen(false)}
+                                  className="font-serif text-sm font-semibold text-cinnamon-700 hover:text-chili-500"
+                                >
+                                  {item.productName}
+                                </Link>
+                                <p className="text-xs text-cinnamon-400">
+                                  {t("packLabel", {
+                                    weight: formatWeight(item.weightGram, locale),
+                                  })}{" "}
+                                  &bull; {formatInr(item.priceInr)}
+                                </p>
+                              </>
+                            )}
                           </div>
 
                           <button
                             type="button"
-                            onClick={() => removeItem(item.variantId)}
+                            onClick={() => removeItem(itemKey)}
                             aria-label={`${tCommon("remove")} ${item.productName}`}
                             className="rounded-lg p-1 text-cinnamon-400 hover:bg-chili-50 hover:text-chili-600"
                           >
@@ -236,7 +274,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() =>
-                                updateQuantity(item.variantId, item.quantity - 1)
+                                updateQuantity(itemKey, item.quantity - 1)
                               }
                               aria-label="-"
                               className="px-2 py-1 text-cinnamon-700 hover:bg-sand-100"
@@ -250,7 +288,7 @@ export function CartDrawer() {
                               type="button"
                               disabled={item.quantity >= item.maxStock}
                               onClick={() =>
-                                updateQuantity(item.variantId, item.quantity + 1)
+                                updateQuantity(itemKey, item.quantity + 1)
                               }
                               aria-label="+"
                               className="px-2 py-1 text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
@@ -265,7 +303,8 @@ export function CartDrawer() {
                         </div>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -356,6 +395,7 @@ export function CartDrawer() {
           </motion.aside>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

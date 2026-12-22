@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { Package, ShieldCheck, ShoppingBag, Store, User } from "lucide-react";
+import { Package, ShieldCheck, ShoppingBag, Sparkles, Store, User } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
@@ -40,6 +40,7 @@ export function StoreHeader() {
 
   const navItems = [
     { label: tNav("shopMasale"), href: "/shop", icon: Store },
+    { label: tNav("createMasala"), href: "/create-your-masala", icon: Sparkles },
     { label: tNav("orders"), href: "/orders", icon: Package },
     ...(session?.user?.role === "ADMIN"
       ? [{ label: tNav("admin"), href: "/admin", icon: ShieldCheck }]
@@ -47,7 +48,7 @@ export function StoreHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand-300 bg-cream-100/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-sand-300 bg-cream-100">
       {/* Slim Language & Delivery Utility Strip */}
       <div className="bg-cinnamon-700 px-3 py-1 text-[11px] font-medium text-cream-100">
         <div className="container flex items-center justify-center gap-3 px-0 sm:justify-between sm:px-4">

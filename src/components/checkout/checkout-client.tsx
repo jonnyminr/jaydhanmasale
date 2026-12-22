@@ -23,6 +23,7 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BlendCartLineDetails } from "@/components/cart/blend-cart-details";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,9 +33,14 @@ import { formatInr, formatWeight } from "@/lib/format";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indian-states";
 import {
   calculateShippingPaise,
+  calculateShippingParcelWeightGram,
   type ShippingRatesConfig,
 } from "@/lib/shipping";
-import { useActiveCartItems, useCartStore } from "@/store/cart-store";
+import {
+  getCartItemKey,
+  useActiveCartItems,
+  useCartStore,
+} from "@/store/cart-store";
 import { cn } from "@/lib/utils";
 
 export interface SavedAddressItem {
@@ -167,9 +173,16 @@ export function CheckoutClient({
     (sum, item) => sum + item.weightGram * item.quantity,
     0
   );
+  const parcelWeightGram = calculateShippingParcelWeightGram(
+    items.map((item) => ({
+      weightGram: item.weightGram,
+      quantity: item.quantity,
+      isCustomBlend: Boolean(item.customBlendId),
+    }))
+  );
   const shippingPaise = calculateShippingPaise({
     subtotalPaise,
-    totalWeightGram,
+    totalWeightGram: parcelWeightGram,
     config: shippingConfig,
   });
   const totalPaise = subtotalPaise + shippingPaise;
@@ -225,16 +238,17 @@ export function CheckoutClient({
     setPaying(true);
 
     try {
-      // Send ONLY variantIds, quantities, and addressId — server calculates prices & shipping
+      // Send ONLY variantId/customBlendId, quantities, and addressId — server calculates prices & shipping
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           addressId: selectedAddress.id,
-          items: items.map((item) => ({
-            variantId: item.variantId,
-            quantity: item.quantity,
-          })),
+          items: items.map((item) =>
+            item.customBlendId
+              ? { customBlendId: item.customBlendId, quantity: item.quantity }
+              : { variantId: item.variantId, quantity: item.quantity }
+          ),
         }),
       });
 
@@ -751,12 +765,15 @@ export function CheckoutClient({
                   Spice Packs ({items.length})
                 </h3>
                 <ul className="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-cream-50/50">
-                  {items.map((item) => (
+                  {items.map((item) => {
+                    const isBlend =
+                      item.kind === "blend" || Boolean(item.customBlendId);
+                    return (
                     <li
-                      key={item.variantId}
-                      className="flex items-center justify-between gap-4 p-3.5"
+                      key={getCartItemKey(item)}
+                      className="flex items-start justify-between gap-4 p-3.5"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-1 items-start gap-3">
                         <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-sand-100">
                           <SpiceImage
                             src={item.imageUrl}
@@ -766,22 +783,37 @@ export function CheckoutClient({
                             className="object-cover"
                           />
                         </div>
-                        <div>
-                          <p className="font-serif text-sm font-semibold text-cinnamon-700">
-                            {item.productName}
-                          </p>
-                          <p className="text-xs text-cinnamon-400">
-                            {formatWeight(item.weightGram, locale)} &times;{" "}
-                            {item.quantity}
-                          </p>
+                        <div className="min-w-0 flex-1">
+                          {isBlend ? (
+                            <>
+                              <BlendCartLineDetails
+                                item={item}
+                                showEditLink={false}
+                              />
+                              <p className="mt-0.5 text-xs text-cinnamon-400">
+                                &times; {item.quantity}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <p className="font-serif text-sm font-semibold text-cinnamon-700">
+                                {item.productName}
+                              </p>
+                              <p className="text-xs text-cinnamon-400">
+                                {formatWeight(item.weightGram, locale)} &times;{" "}
+                                {item.quantity}
+                              </p>
+                            </>
+                          )}
                         </div>
                       </div>
 
-                      <span className="font-serif text-sm font-bold text-cinnamon-700">
+                      <span className="shrink-0 font-serif text-sm font-bold text-cinnamon-700">
                         {formatInr(item.priceInr * item.quantity)}
                       </span>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
 

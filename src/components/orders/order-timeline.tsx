@@ -1,7 +1,14 @@
 import * as React from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { OrderStatus } from "@prisma/client";
-import { Check, Package, PackageCheck, Truck, XCircle } from "lucide-react";
+import {
+  Check,
+  Flame,
+  Package,
+  PackageCheck,
+  Truck,
+  XCircle,
+} from "lucide-react";
 import { formatDateLocalized } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -57,20 +64,27 @@ export async function OrderTimeline({
 
   const stepIndex =
     status === "DELIVERED"
-      ? 3
+      ? 4
       : status === "SHIPPED"
-        ? 2
+        ? 3
         : status === "PACKED"
-          ? 1
-          : status === "PAID"
-            ? 0
-            : -1;
+          ? 2
+          : status === "BLENDING"
+            ? 1
+            : status === "PAID"
+              ? 0
+              : -1;
 
   const steps = [
     {
       label: t("placedPaid"),
       time: formatDate(paidAt ?? (stepIndex >= 0 ? createdAt : null)),
       icon: Package,
+    },
+    {
+      label: t("blending"),
+      time: stepIndex >= 2 ? t("confirmed") : null,
+      icon: Flame,
     },
     {
       label: t("packed"),
@@ -97,7 +111,7 @@ export async function OrderTimeline({
         </p>
       )}
 
-      <ol className="grid gap-4 sm:grid-cols-4">
+      <ol className="grid gap-4 sm:grid-cols-5">
         {steps.map((step, idx) => {
           const completed = stepIndex >= idx;
           const isCurrent = stepIndex === idx;

@@ -602,57 +602,318 @@ const PRODUCTS: SeedProduct[] = [
   },
 ];
 
+// IMPORTANT: A native speaker must review all Hindi and Marathi ingredient
+// translations before launch, and the store owner must replace these
+// placeholder pricePerGramPaise values with actual retail pricing.
+interface SeedIngredient {
+  slug: string;
+  pricePerGramPaise: number;
+  stockGram: number;
+  heatLevel: number;
+  imageUrl: string;
+  translations: {
+    en: { name: string; flavourNotes: string };
+    hi: { name: string; flavourNotes: string };
+    mr: { name: string; flavourNotes: string };
+  };
+}
+
+const INGREDIENTS: SeedIngredient[] = [
+  {
+    slug: "turmeric",
+    pricePerGramPaise: 48,
+    stockGram: 25000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    translations: {
+      en: { name: "Turmeric", flavourNotes: "Earthy, warm golden base with high curcumin" },
+      hi: { name: "हल्दी", flavourNotes: "गहरा सुनहरा रंग और मिट्टी जैसी सोंधी खुशबू" },
+      mr: { name: "हळद", flavourNotes: "गडद सोनेरी रंग आणि नैसर्गिक उबदार सुगंध" },
+    },
+  },
+  {
+    slug: "kashmiri-red-chilli",
+    pricePerGramPaise: 98,
+    stockGram: 18000,
+    heatLevel: 2,
+    imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
+    translations: {
+      en: { name: "Kashmiri Red Chilli", flavourNotes: "Mild warmth, smoky fruitiness & vibrant natural red hue" },
+      hi: { name: "कश्मीरी लाल मिर्च", flavourNotes: "हल्का तीखापन, धुँएदार मिठास और सुर्ख प्राकृतिक लाल रंग" },
+      mr: { name: "काश्मिरी लाल मिरची", flavourNotes: "सौम्य तिखटपणा आणि नैसर्गिक गडद लाल रंग" },
+    },
+  },
+  {
+    slug: "hot-red-chilli",
+    pricePerGramPaise: 52,
+    stockGram: 22000,
+    heatLevel: 5,
+    imageUrl: `${IMAGE_BASE}/lal-mirch.svg`,
+    translations: {
+      en: { name: "Hot Red Chilli", flavourNotes: "Crisp, bold pungency for authentic Ghati & rassa heat" },
+      hi: { name: "तीखी लाल मिर्च", flavourNotes: "तेज़ तीखापन और करारा स्वाद, झन्नाटेदार करी के लिए" },
+      mr: { name: "झणझणीत लाल तिखट", flavourNotes: "अस्सल झणझणीत तिखटपणा—घाटी व रस्सा भाजीसाठी" },
+    },
+  },
+  {
+    slug: "coriander-seeds",
+    pricePerGramPaise: 38,
+    stockGram: 30000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
+    translations: {
+      en: { name: "Coriander Seeds", flavourNotes: "Lightly toasted citrus-nutty body that thickens gravies" },
+      hi: { name: "साबुत धनिया", flavourNotes: "हल्की खटास और भुनी हुई ताज़ी खुशबू, ग्रेवी को गाढ़ा बनाता है" },
+      mr: { name: "धणे", flavourNotes: "भाजलेला खमंग व लिंबूसदृश सुगंध, रस्सा दाट होण्यासाठी" },
+    },
+  },
+  {
+    slug: "cumin",
+    pricePerGramPaise: 75,
+    stockGram: 20000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Cumin", flavourNotes: "Toasty, savoury depth essential for tempering & masale" },
+      hi: { name: "जीरा", flavourNotes: "तड़के और मसालों की जान—गहरी सोंधी और भुनी खुशबू" },
+      mr: { name: "जिरे", flavourNotes: "फोडणी आणि मसाल्यांचा कणा—खमंग व उबदार स्वाद" },
+    },
+  },
+  {
+    slug: "black-pepper",
+    pricePerGramPaise: 115,
+    stockGram: 12000,
+    heatLevel: 4,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Black Pepper", flavourNotes: "Sharp, piney Tellicherry warmth with lingering bite" },
+      hi: { name: "काली मिर्च", flavourNotes: "तीखी झनझनाहट और गर्माहट से भरपूर सुगंध" },
+      mr: { name: "काळी मिरी", flavourNotes: "तिखट झणका आणि दीर्घकाळ टिकणारा उबदार सुगंध" },
+    },
+  },
+  {
+    slug: "green-cardamom",
+    pricePerGramPaise: 260,
+    stockGram: 6000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/cardamom.svg`,
+    translations: {
+      en: { name: "Green Cardamom", flavourNotes: "Sweet, floral eucalyptus lift from Idukki pods" },
+      hi: { name: "हरी इलायची", flavourNotes: "मीठी, ताज़ी और सुगंधित महक, शाही व्यंजनों के लिए" },
+      mr: { name: "हिरवी वेलची", flavourNotes: "गोडसर व फुलांसारखा सुवास—बिर्याणी व गोड्या मसाल्यासाठी" },
+    },
+  },
+  {
+    slug: "cloves",
+    pricePerGramPaise: 145,
+    stockGram: 8000,
+    heatLevel: 2,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Cloves", flavourNotes: "Intense, resinous warmth—use sparingly for rich depth" },
+      hi: { name: "लौंग", flavourNotes: "गहरी, तीखी और सुगंधित गर्माहट—कम मात्रा में ही असरदार" },
+      mr: { name: "लवंग", flavourNotes: "तीव्र उबदार व गोडसर सुगंध—थोड्याच प्रमाणात झणझणीत चव" },
+    },
+  },
+  {
+    slug: "cinnamon",
+    pricePerGramPaise: 95,
+    stockGram: 10000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Cinnamon", flavourNotes: "Woody, sweet-spiced bark notes that round out heat" },
+      hi: { name: "दालचीनी", flavourNotes: "मीठी और लकड़ी जैसी सुगंध, जो तीखे मसालों को संतुलित करती है" },
+      mr: { name: "दालचिनी", flavourNotes: "गोडसर व उबदार स्वाद—तिखट मसाल्यांना संतुलित करणारा घटक" },
+    },
+  },
+  {
+    slug: "bay-leaf",
+    pricePerGramPaise: 55,
+    stockGram: 9000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
+    translations: {
+      en: { name: "Bay Leaf", flavourNotes: "Herbal, slightly tea-like aroma for slow-simmered gravies" },
+      hi: { name: "तेज पत्ता", flavourNotes: "हल्की हर्बल सुगंध, धीमी आंच वाली करी और पुलाव के लिए" },
+      mr: { name: "तमालपत्र", flavourNotes: "मंद सुवासिक पान—बिर्याणी, पुलाव आणि आमटीसाठी उत्तम" },
+    },
+  },
+  {
+    slug: "star-anise",
+    pricePerGramPaise: 135,
+    stockGram: 7000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/biryani-masala.svg`,
+    translations: {
+      en: { name: "Star Anise", flavourNotes: "Licorice-sweet, bold spice prized in biryani & meat blends" },
+      hi: { name: "चक्र फूल", flavourNotes: "मुलेठी जैसी मीठी व तेज़ खुशबू, बिरयानी और मटन मसाले के लिए" },
+      mr: { name: "चक्रीफूल", flavourNotes: "गोडसर व वैशिष्ट्यपूर्ण सुगंध—बिर्याणी व मटण मसाल्यात आवश्यक" },
+    },
+  },
+  {
+    slug: "fennel",
+    pricePerGramPaise: 62,
+    stockGram: 15000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
+    translations: {
+      en: { name: "Fennel Seeds", flavourNotes: "Cool, sweet anise freshness for coastal & pulao blends" },
+      hi: { name: "सौंफ", flavourNotes: "मीठी और ठंडी ताज़गी, पुलाव और मालवणी मसाले के लिए" },
+      mr: { name: "बडीशेप", flavourNotes: "गोडसर व गारवा देणारा सुगंध—पुलाव आणि कोकणी मसाल्यासाठी" },
+    },
+  },
+  {
+    slug: "fenugreek",
+    pricePerGramPaise: 42,
+    stockGram: 16000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    translations: {
+      en: { name: "Fenugreek Seeds", flavourNotes: "Nutty, bittersweet undertone typical of pickles & sambhar" },
+      hi: { name: "मेथी दाना", flavourNotes: "हल्की कड़वाहट और भुनी हुई मेवे जैसी खुशबू" },
+      mr: { name: "मेथीचे दाणे", flavourNotes: "कडवट-खमंग चव, लोणचे व सांबार मसाल्यात उपयुक्त" },
+    },
+  },
+  {
+    slug: "mustard-seeds",
+    pricePerGramPaise: 40,
+    stockGram: 18000,
+    heatLevel: 2,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Mustard Seeds", flavourNotes: "Sharp, nutty tang for pungent regional spice blends" },
+      hi: { name: "राई", flavourNotes: "तेज़ झांस और चटपटापन, अचार और क्षेत्रीय मसालों के लिए" },
+      mr: { name: "मोहरी", flavourNotes: "झणझणीत तिखटपणा व खमंगपणा—पारंपरिक फोडणी आणि मसाल्यासाठी" },
+    },
+  },
+  {
+    slug: "nutmeg",
+    pricePerGramPaise: 190,
+    stockGram: 5000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Nutmeg", flavourNotes: "Creamy, sweet-warm spice that elevates meat & festive blends" },
+      hi: { name: "जायफल", flavourNotes: "सौम्य, मीठी और मखमली खुशबू, शाही व गरम मसालों के लिए" },
+      mr: { name: "जायफळ", flavourNotes: "मऊसर गोड व उबदार सुगंध—गोडा मसाला व मटण रस्स्यासाठी" },
+    },
+  },
+  {
+    slug: "mace",
+    pricePerGramPaise: 240,
+    stockGram: 4500,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/garam-masala.svg`,
+    translations: {
+      en: { name: "Mace", flavourNotes: "Delicate citrusy warmth—aromatic sibling of nutmeg" },
+      hi: { name: "जावित्री", flavourNotes: "नाज़ुक, हल्की खट्टी-मीठी और राजसी खुशबू" },
+      mr: { name: "जायपत्री", flavourNotes: "नाजूक सुवास आणि हलका उबदारपणा—बिर्याणी व शाही मसाल्यासाठी" },
+    },
+  },
+  {
+    slug: "dry-mango-powder",
+    pricePerGramPaise: 58,
+    stockGram: 14000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    translations: {
+      en: { name: "Dry Mango Powder", flavourNotes: "Bright fruity tanginess without adding moisture" },
+      hi: { name: "अमचूर", flavourNotes: "सुखी कैरी की चटपटी खटास, बिना नमी बढ़ाए स्वाद निखारता है" },
+      mr: { name: "आमचूर", flavourNotes: "वाळलेल्या कैरीची चटपटीत आंबट चव—चाट व भाजी मसाल्यासाठी" },
+    },
+  },
+  {
+    slug: "asafoetida",
+    pricePerGramPaise: 210,
+    stockGram: 4000,
+    heatLevel: 1,
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    translations: {
+      en: { name: "Asafoetida", flavourNotes: "Bold umami depth & traditional digestive aroma" },
+      hi: { name: "हींग", flavourNotes: "तेज़ उमामी स्वाद और पारंपरिक तड़के की बेमिसाल खुशबू" },
+      mr: { name: "हिंग", flavourNotes: "खमंग स्वाद आणि फोडणीला पारंपरिक सुवास देणारा घटक" },
+    },
+  },
+  {
+    slug: "ginger-powder",
+    pricePerGramPaise: 70,
+    stockGram: 12000,
+    heatLevel: 3,
+    imageUrl: `${IMAGE_BASE}/haldi.svg`,
+    translations: {
+      en: { name: "Ginger Powder", flavourNotes: "Clean, zesty dried warmth for chai, misal & meat masale" },
+      hi: { name: "सोंठ", flavourNotes: "सूखे अदरक की तीखी और ताज़गी भरी गर्माहट" },
+      mr: { name: "सुंठ", flavourNotes: "वाळलेल्या आल्याचा तिखटसर आणि उबदार स्वाद" },
+    },
+  },
+  {
+    slug: "kasuri-methi",
+    pricePerGramPaise: 85,
+    stockGram: 9000,
+    heatLevel: 0,
+    imageUrl: `${IMAGE_BASE}/kasuri-methi.svg`,
+    translations: {
+      en: { name: "Kasuri Methi", flavourNotes: "Sun-dried fenugreek leaves with unmistakable dhaba aroma" },
+      hi: { name: "कसूरी मेथी", flavourNotes: "धूप में सुखाई मेथी की पत्तियाँ—ढाबा स्टाइल खुशबू के लिए" },
+      mr: { name: "कसुरी मेथी", flavourNotes: "वाळलेली मेथीची पाने—पंजाबी व चिकन ग्रेव्हीला खास सुगंध" },
+    },
+  },
+];
+
 async function main() {
-  console.log("Seeding Jaydhan Masale database with 15 localized products...");
+  console.log(
+    "Seeding Jaydhan Masale database (non-destructive, idempotent upserts)..."
+  );
 
-  // Temporary development credentials only.
+  // Temporary development credentials only (created only if absent; existing users are never modified).
   // Change these credentials and enforce a strong password policy before going live.
-  const customerPasswordHash = await bcrypt.hash("0000", 12);
-  const adminPasswordHash = await bcrypt.hash("admin", 12);
-
-  const aryan = await prisma.user.upsert({
+  const existingCustomer = await prisma.user.findUnique({
     where: { phone: "9820012345" },
-    update: {
-      name: "Aryan Sharma",
-      username: "aryan",
-      passwordHash: customerPasswordHash,
-      role: Role.CUSTOMER,
-    },
-    create: {
-      name: "Aryan Sharma",
-      username: "aryan",
-      phone: "9820012345",
-      passwordHash: customerPasswordHash,
-      role: Role.CUSTOMER,
-      locale: "en",
-    },
+    select: { id: true },
   });
+  let customerUserId = existingCustomer?.id;
+  if (!customerUserId) {
+    const customerPasswordHash = await bcrypt.hash("0000", 12);
+    const createdCustomer = await prisma.user.create({
+      data: {
+        name: "Aryan Sharma",
+        username: "aryan",
+        phone: "9820012345",
+        passwordHash: customerPasswordHash,
+        role: Role.CUSTOMER,
+        locale: "en",
+      },
+      select: { id: true },
+    });
+    customerUserId = createdCustomer.id;
+  }
 
-  await prisma.user.upsert({
+  const existingAdmin = await prisma.user.findUnique({
     where: { phone: "9999999999" },
-    update: {
-      name: "Store Owner",
-      username: "admin",
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-    },
-    create: {
-      name: "Store Owner",
-      username: "admin",
-      phone: "9999999999",
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-      locale: "en",
-    },
+    select: { id: true },
   });
+  if (!existingAdmin) {
+    const adminPasswordHash = await bcrypt.hash("admin", 12);
+    await prisma.user.create({
+      data: {
+        name: "Store Owner",
+        username: "admin",
+        phone: "9999999999",
+        passwordHash: adminPasswordHash,
+        role: Role.ADMIN,
+        locale: "en",
+      },
+    });
+  }
 
   const existingAddress = await prisma.address.findFirst({
-    where: { userId: aryan.id },
+    where: { userId: customerUserId },
   });
   if (!existingAddress) {
     await prisma.address.create({
       data: {
-        userId: aryan.id,
+        userId: customerUserId,
         fullName: "Aryan Sharma",
         phone: "9820012345",
         line1: "402, Saffron Residency, MG Road",
@@ -677,10 +938,12 @@ async function main() {
       freeShippingAbovePaise: 99900,
       baseShippingPaise: 5500,
       per500gAdditionalPaise: 2500,
+      blendMakingFee100Paise: 2500,
+      blendMakingFee1000Paise: 9500,
     },
   });
 
-  // Upsert the 4 active categories with Hindi & Marathi translations
+  // Upsert the 4 active categories (never delete existing records)
   const categoryMap = new Map<string, string>();
   for (const cat of CATEGORIES) {
     const record = await prisma.category.upsert({
@@ -700,32 +963,7 @@ async function main() {
     categoryMap.set(cat.slug, record.id);
   }
 
-  // Remove unwanted old products (or deactivate if referenced by existing OrderItems)
-  const targetSlugs = PRODUCTS.map((p) => p.slug);
-  const unwantedProducts = await prisma.product.findMany({
-    where: { slug: { notIn: targetSlugs } },
-    include: {
-      variants: {
-        include: {
-          _count: { select: { orderItems: true } },
-        },
-      },
-    },
-  });
-
-  for (const oldProduct of unwantedProducts) {
-    const hasOrders = oldProduct.variants.some((v) => v._count.orderItems > 0);
-    if (hasOrders) {
-      await prisma.product.update({
-        where: { id: oldProduct.id },
-        data: { isActive: false, isFeatured: false },
-      });
-    } else {
-      await prisma.product.delete({ where: { id: oldProduct.id } });
-    }
-  }
-
-  // Upsert the 15 localized products and keep only their 100g & 1kg variants
+  // Upsert the 15 localized products and their variants (never delete existing rows)
   for (const item of PRODUCTS) {
     const categoryId = categoryMap.get(item.categorySlug);
     if (!categoryId) {
@@ -746,15 +984,6 @@ async function main() {
         ...productData,
         categoryId,
         isActive: true,
-      },
-    });
-
-    const targetWeights = variants.map((v) => v.weightGram);
-    await prisma.productVariant.deleteMany({
-      where: {
-        productId: product.id,
-        weightGram: { notIn: targetWeights },
-        orderItems: { none: {} },
       },
     });
 
@@ -782,16 +1011,52 @@ async function main() {
     }
   }
 
-  // Clean up old unused categories with 0 products
-  await prisma.category.deleteMany({
-    where: {
-      slug: { notIn: CATEGORIES.map((c) => c.slug) },
-      products: { none: {} },
-    },
-  });
+  // Upsert the 20 custom-blend ingredients + 60 localized translations (EN, HI, MR)
+  for (const ing of INGREDIENTS) {
+    const ingredient = await prisma.ingredient.upsert({
+      where: { slug: ing.slug },
+      update: {
+        pricePerGramPaise: ing.pricePerGramPaise,
+        stockGram: ing.stockGram,
+        heatLevel: ing.heatLevel,
+        imageUrl: ing.imageUrl,
+        isActive: true,
+      },
+      create: {
+        slug: ing.slug,
+        pricePerGramPaise: ing.pricePerGramPaise,
+        stockGram: ing.stockGram,
+        heatLevel: ing.heatLevel,
+        imageUrl: ing.imageUrl,
+        isActive: true,
+      },
+    });
+
+    for (const locale of ["en", "hi", "mr"] as const) {
+      const tr = ing.translations[locale];
+      await prisma.ingredientTranslation.upsert({
+        where: {
+          ingredientId_locale: {
+            ingredientId: ingredient.id,
+            locale,
+          },
+        },
+        update: {
+          name: tr.name,
+          flavourNotes: tr.flavourNotes,
+        },
+        create: {
+          ingredientId: ingredient.id,
+          locale,
+          name: tr.name,
+          flavourNotes: tr.flavourNotes,
+        },
+      });
+    }
+  }
 
   console.log(
-    `Seeded ${CATEGORIES.length} localized categories, ${PRODUCTS.length} active masale (EN/HI/MR), and demo accounts.`
+    `Seeded ${CATEGORIES.length} categories, ${PRODUCTS.length} products, and ${INGREDIENTS.length} custom-blend ingredients (${INGREDIENTS.length * 3} translations).`
   );
 }
 

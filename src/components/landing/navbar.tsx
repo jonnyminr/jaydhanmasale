@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { Menu, Search, ShoppingCart, User, X } from "lucide-react";
+import { Menu, Search, ShoppingCart, Sparkles, User, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuthModal } from "@/components/auth/auth-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
@@ -57,10 +57,8 @@ export function LandingNavbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full transition-all duration-300",
-        scrolled
-          ? "border-b border-sand-300/80 bg-cream-100/95 shadow-sm backdrop-blur-md"
-          : "border-b border-sand-200/60 bg-cream-100/90 backdrop-blur-sm lg:border-transparent lg:bg-transparent"
+        "sticky top-0 z-40 w-full border-b border-sand-300 bg-cream-100 transition-shadow duration-200",
+        scrolled && "shadow-sm"
       )}
     >
       {/* Top announcement & language strip */}
@@ -139,6 +137,13 @@ export function LandingNavbar() {
           >
             {tNav("allMasale")}
           </Link>
+          <Link
+            href="/create-your-masala"
+            className="inline-flex items-center gap-1.5 rounded-full border border-turmeric-400/60 bg-turmeric-50 px-3 py-1 text-sm font-semibold text-cinnamon-700 transition-colors hover:border-chili-400 hover:bg-turmeric-100 hover:text-chili-600"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-chili-500" />
+            {tNav("createMasala")}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3">
@@ -200,6 +205,14 @@ export function LandingNavbar() {
               className="rounded-xl px-3 py-2.5 text-sm font-semibold text-chili-600 hover:bg-sand-100"
             >
               {tNav("allMasale")}
+            </Link>
+            <Link
+              href="/create-your-masala"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-2 rounded-xl border border-turmeric-300/80 bg-turmeric-50/90 px-3 py-2.5 text-sm font-semibold text-cinnamon-700 hover:bg-turmeric-100"
+            >
+              <Sparkles className="h-4 w-4 text-chili-500" />
+              {tNav("createMasala")}
             </Link>
             <div className="mt-2 flex items-center justify-between border-t border-sand-200 pt-3">
               <LanguageSwitcher />

@@ -41,6 +41,10 @@ export async function Footer() {
           aria-label="Footer policies"
           className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-cream-100"
         >
+          <Link href="/create-your-masala" className="text-turmeric-300 hover:text-turmeric-200">
+            {tFooter("createMasala")}
+          </Link>
+          <span aria-hidden="true">&bull;</span>
           <Link href="/policies/shipping" className="hover:text-turmeric-300">
             {tFooter("shippingShort")}
           </Link>
@@ -103,6 +107,14 @@ export async function Footer() {
                 <li>
                   <Link href="/shop" className="transition-colors hover:text-turmeric-300">
                     {tFooter("allActive")}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/create-your-masala"
+                    className="transition-colors hover:text-turmeric-300"
+                  >
+                    {tFooter("createMasala")}
                   </Link>
                 </li>
                 <li>

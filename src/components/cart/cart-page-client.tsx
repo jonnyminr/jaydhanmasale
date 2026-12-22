@@ -18,15 +18,21 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/auth/auth-context";
+import { BlendCartLineDetails } from "@/components/cart/blend-cart-details";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatInr, formatWeight } from "@/lib/format";
 import {
   calculateShippingPaise,
+  calculateShippingParcelWeightGram,
   type ShippingRatesConfig,
 } from "@/lib/shipping";
-import { useActiveCartItems, useCartStore } from "@/store/cart-store";
+import {
+  getCartItemKey,
+  useActiveCartItems,
+  useCartStore,
+} from "@/store/cart-store";
 
 export function CartPageClient({
   shippingConfig,
@@ -66,9 +72,16 @@ export function CartPageClient({
     (sum, item) => sum + item.weightGram * item.quantity,
     0
   );
+  const parcelWeightGram = calculateShippingParcelWeightGram(
+    items.map((item) => ({
+      weightGram: item.weightGram,
+      quantity: item.quantity,
+      isCustomBlend: Boolean(item.customBlendId),
+    }))
+  );
   const shippingPaise = calculateShippingPaise({
     subtotalPaise,
-    totalWeightGram,
+    totalWeightGram: parcelWeightGram,
     config: shippingConfig,
   });
   const totalPaise = subtotalPaise + shippingPaise;
@@ -133,14 +146,20 @@ export function CartPageClient({
         </div>
 
         <ul className="space-y-4">
-          {items.map((item) => (
+          {items.map((item) => {
+            const itemKey = getCartItemKey(item);
+            const isBlend = item.kind === "blend" || Boolean(item.customBlendId);
+            const itemHref = isBlend && item.customBlendId
+              ? `/create-your-masala?edit=${item.customBlendId}`
+              : `/products/${item.productSlug}`;
+            return (
             <li
-              key={item.variantId}
+              key={itemKey}
               className="flex flex-col gap-4 rounded-2xl border border-sand-300 bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex flex-1 items-start gap-4">
                 <Link
-                  href={`/products/${item.productSlug}`}
+                  href={itemHref}
                   className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-sand-100"
                 >
                   <SpiceImage
@@ -151,20 +170,31 @@ export function CartPageClient({
                     className="object-cover"
                   />
                 </Link>
-                <div>
-                  <Link
-                    href={`/products/${item.productSlug}`}
-                    className="font-serif text-lg font-semibold text-cinnamon-700 hover:text-chili-500"
-                  >
-                    {item.productName}
-                  </Link>
-                  <p className="mt-0.5 text-xs text-cinnamon-500">
-                    {formatWeight(item.weightGram, locale)} &bull; SKU:{" "}
-                    {item.sku}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-cinnamon-700">
-                    {t("perPack", { price: formatInr(item.priceInr) })}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  {isBlend ? (
+                    <>
+                      <BlendCartLineDetails item={item} />
+                      <p className="mt-1.5 text-sm font-semibold text-cinnamon-700">
+                        {t("perPack", { price: formatInr(item.priceInr) })}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href={itemHref}
+                        className="font-serif text-lg font-semibold text-cinnamon-700 hover:text-chili-500"
+                      >
+                        {item.productName}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-cinnamon-500">
+                        {formatWeight(item.weightGram, locale)} &bull; SKU:{" "}
+                        {item.sku}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-cinnamon-700">
+                        {t("perPack", { price: formatInr(item.priceInr) })}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -173,7 +203,7 @@ export function CartPageClient({
                   <button
                     type="button"
                     onClick={() =>
-                      updateQuantity(item.variantId, item.quantity - 1)
+                      updateQuantity(itemKey, item.quantity - 1)
                     }
                     aria-label="-"
                     className="px-3 py-2 text-cinnamon-700 hover:bg-sand-100"
@@ -187,7 +217,7 @@ export function CartPageClient({
                     type="button"
                     disabled={item.quantity >= item.maxStock}
                     onClick={() =>
-                      updateQuantity(item.variantId, item.quantity + 1)
+                      updateQuantity(itemKey, item.quantity + 1)
                     }
                     aria-label="+"
                     className="px-3 py-2 text-cinnamon-700 hover:bg-sand-100 disabled:opacity-40"
@@ -202,7 +232,7 @@ export function CartPageClient({
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.variantId)}
+                    onClick={() => removeItem(itemKey)}
                     className="mt-1 inline-flex items-center gap-1 text-xs text-cinnamon-400 hover:text-chili-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -211,7 +241,8 @@ export function CartPageClient({
                 </div>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
 
         <Link

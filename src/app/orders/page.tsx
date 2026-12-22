@@ -8,6 +8,10 @@ import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  getLocalizedSnapshotIngredientName,
+  getOrderItemSummary,
+} from "@/lib/blend";
 import { formatDateLocalized, formatInr, formatWeight } from "@/lib/format";
 import { db } from "@/server/db";
 
@@ -105,14 +109,31 @@ export default async function OrdersPage() {
                     </strong>
                   </p>
 
-                  <p className="text-xs text-cinnamon-400">
-                    {order.items
-                      .map(
-                        (i) =>
-                          `${i.productNameSnapshot} (${formatWeight(i.weightGramSnapshot, locale)} × ${i.quantity})`
-                      )
-                      .join(", ")}
-                  </p>
+                  <div className="space-y-1 text-xs text-cinnamon-400">
+                    {order.items.map((raw) => {
+                      const summary = getOrderItemSummary(raw);
+                      const blendList = summary.blendSnapshot?.ingredients
+                        .map(
+                          (ing) =>
+                            `${getLocalizedSnapshotIngredientName(ing, locale)} (${formatWeight(ing.grams, locale)})`
+                        )
+                        .join(", ");
+                      return (
+                        <div key={raw.id}>
+                          <span>
+                            {summary.name} (
+                            {formatWeight(summary.weightGram, locale)} &times;{" "}
+                            {summary.quantity})
+                          </span>
+                          {blendList && (
+                            <p className="text-[11px] text-cinnamon-500">
+                              &bull; {blendList}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <Button asChild variant="outline" size="sm" className="shrink-0">

@@ -6,6 +6,11 @@ import { Check, Copy, ExternalLink, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import {
+  getLocalizedSnapshotIngredientName,
+  getOrderItemSummary,
+  type OrderItemDisplaySummary,
+} from "@/lib/blend";
 import { formatDateLocalized, formatInr, formatWeight } from "@/lib/format";
 
 export interface InvoiceOrderData {
@@ -29,10 +34,13 @@ export interface InvoiceOrderData {
   };
   items: Array<{
     id: string;
+    variantId: string | null;
+    customBlendId: string | null;
     productNameSnapshot: string;
     weightGramSnapshot: number;
     quantity: number;
     unitPrice: number;
+    blendSnapshot?: unknown;
   }>;
 }
 
@@ -203,24 +211,45 @@ export function PrintableGstInvoice({
             </tr>
           </thead>
           <tbody className="divide-y divide-sand-200">
-            {order.items.map((item) => (
-              <tr key={item.id} className="text-cinnamon-700">
-                <td className="py-3 pr-3 font-medium">
-                  {item.productNameSnapshot}{" "}
-                  <span className="text-xs text-cinnamon-400">
-                    ({formatWeight(item.weightGramSnapshot, locale)})
-                  </span>
-                </td>
-                <td className="py-3 px-2 text-xs text-cinnamon-500">0910</td>
-                <td className="py-3 px-2 text-right">{item.quantity}</td>
-                <td className="py-3 px-2 text-right">
-                  {formatInr(item.unitPrice)}
-                </td>
-                <td className="py-3 pl-2 text-right font-semibold">
-                  {formatInr(item.unitPrice * item.quantity)}
-                </td>
-              </tr>
-            ))}
+            {order.items.map((item) => {
+              const summary: OrderItemDisplaySummary =
+                getOrderItemSummary(item);
+              const blendIngredients = summary.blendSnapshot?.ingredients
+                .map((ing) => {
+                  const localizedName = getLocalizedSnapshotIngredientName(
+                    ing,
+                    locale
+                  );
+                  return `${localizedName} (${formatWeight(ing.grams, locale)} · ${formatInr(ing.linePaise)})`;
+                })
+                .join(", ");
+
+              return (
+                <tr key={item.id} className="text-cinnamon-700">
+                  <td className="py-3 pr-3 font-medium">
+                    <div>
+                      {summary.name}{" "}
+                      <span className="text-xs text-cinnamon-400">
+                        ({formatWeight(summary.weightGram, locale)})
+                      </span>
+                    </div>
+                    {blendIngredients && (
+                      <p className="mt-0.5 text-[11px] font-normal text-cinnamon-500">
+                        {blendIngredients}
+                      </p>
+                    )}
+                  </td>
+                  <td className="py-3 px-2 text-xs text-cinnamon-500">0910</td>
+                  <td className="py-3 px-2 text-right">{summary.quantity}</td>
+                  <td className="py-3 px-2 text-right">
+                    {formatInr(summary.unitPrice)}
+                  </td>
+                  <td className="py-3 pl-2 text-right font-semibold">
+                    {formatInr(summary.lineTotal)}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

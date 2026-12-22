@@ -62,13 +62,26 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+      if (
+        error.message === "BLEND_UNAVAILABLE" ||
+        error.message === "INVALID_BLEND_COMPOSITION" ||
+        error.message === "INVALID_ORDER_ITEM_REFERENCE"
+      ) {
+        return NextResponse.json(
+          { error: "One or more custom masala blends are invalid or unavailable." },
+          { status: 400 }
+        );
+      }
       if (error.message === "MAX_QUANTITY_EXCEEDED") {
         return NextResponse.json(
           { error: "Maximum 25 packs per weight variant allowed per order." },
           { status: 400 }
         );
       }
-      if (error.message.startsWith("INSUFFICIENT_STOCK:")) {
+      if (
+        error.message.startsWith("INSUFFICIENT_STOCK:") ||
+        error.message.startsWith("INSUFFICIENT_INGREDIENT_STOCK:")
+      ) {
         const productName = error.message.split(":")[1] || "an item";
         return NextResponse.json(
           { error: `Insufficient stock for ${productName}. Please update your bag.` },

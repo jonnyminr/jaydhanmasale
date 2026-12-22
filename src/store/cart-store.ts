@@ -3,8 +3,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export interface CartBlendIngredient {
+  name: string;
+  grams: number;
+}
+
 export interface CartItem {
-  variantId: string;
+  kind?: "variant" | "blend";
+  variantId?: string;
+  customBlendId?: string;
   productId: string;
   productSlug: string;
   productName: string;
@@ -14,6 +21,13 @@ export interface CartItem {
   sku: string;
   maxStock: number;
   quantity: number;
+  blendIngredients?: CartBlendIngredient[];
+  blendNote?: string | null;
+}
+
+export function getCartItemKey(item: Pick<CartItem, "variantId" | "customBlendId">): string {
+  if (item.customBlendId) return `blend:${item.customBlendId}`;
+  return item.variantId ?? "";
 }
 
 interface CartState {
@@ -23,8 +37,8 @@ interface CartState {
   bindUser: (userId?: string | null) => void;
   setDrawerOpen: (open: boolean) => void;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-  updateQuantity: (variantId: string, quantity: number) => void;
-  removeItem: (variantId: string) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
+  removeItem: (itemKey: string) => void;
   clearCart: () => void;
 }
 
@@ -42,24 +56,24 @@ export const useCartStore = create<CartState>()(
         const { activeUserId, cartsByUser } = get();
         if (activeUserId === nextKey) return;
 
-        // When logging in from guest browsing, carry guest cart items into the user's cart
         const guestItems = cartsByUser[DEFAULT_USER_KEY] ?? [];
         if (nextKey !== DEFAULT_USER_KEY && guestItems.length > 0) {
           const existingUserItems = cartsByUser[nextKey] ?? [];
           const mergedMap = new Map<string, CartItem>();
 
           for (const item of existingUserItems) {
-            mergedMap.set(item.variantId, item);
+            mergedMap.set(getCartItemKey(item), item);
           }
           for (const item of guestItems) {
-            const prev = mergedMap.get(item.variantId);
+            const key = getCartItemKey(item);
+            const prev = mergedMap.get(key);
             if (prev) {
-              mergedMap.set(item.variantId, {
+              mergedMap.set(key, {
                 ...prev,
                 quantity: Math.min(prev.maxStock, prev.quantity + item.quantity),
               });
             } else {
-              mergedMap.set(item.variantId, item);
+              mergedMap.set(key, item);
             }
           }
 
@@ -82,8 +96,9 @@ export const useCartStore = create<CartState>()(
       addItem: (item, quantity = 1) => {
         const { activeUserId, cartsByUser } = get();
         const currentItems = cartsByUser[activeUserId] ?? [];
+        const newKey = getCartItemKey(item);
         const existingIndex = currentItems.findIndex(
-          (c) => c.variantId === item.variantId
+          (c) => getCartItemKey(c) === newKey
         );
 
         let updatedItems: CartItem[];
@@ -93,8 +108,16 @@ export const useCartStore = create<CartState>()(
             const nextQty = Math.min(c.maxStock, c.quantity + quantity);
             return {
               ...c,
+              productName: item.productName,
+              weightGram: item.weightGram,
               priceInr: item.priceInr,
               maxStock: item.maxStock,
+              ...(item.blendIngredients
+                ? { blendIngredients: item.blendIngredients }
+                : {}),
+              ...(item.blendNote !== undefined
+                ? { blendNote: item.blendNote }
+                : {}),
               quantity: Math.max(1, nextQty),
             };
           });
@@ -116,15 +139,15 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      updateQuantity: (variantId, quantity) => {
+      updateQuantity: (itemKey, quantity) => {
         const { activeUserId, cartsByUser } = get();
         const currentItems = cartsByUser[activeUserId] ?? [];
 
         const updatedItems =
           quantity <= 0
-            ? currentItems.filter((c) => c.variantId !== variantId)
+            ? currentItems.filter((c) => getCartItemKey(c) !== itemKey)
             : currentItems.map((c) =>
-                c.variantId === variantId
+                getCartItemKey(c) === itemKey
                   ? {
                       ...c,
                       quantity: Math.max(1, Math.min(c.maxStock, quantity)),
@@ -140,14 +163,14 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      removeItem: (variantId) => {
+      removeItem: (itemKey) => {
         const { activeUserId, cartsByUser } = get();
         const currentItems = cartsByUser[activeUserId] ?? [];
         set({
           cartsByUser: {
             ...cartsByUser,
             [activeUserId]: currentItems.filter(
-              (c) => c.variantId !== variantId
+              (c) => getCartItemKey(c) !== itemKey
             ),
           },
         });

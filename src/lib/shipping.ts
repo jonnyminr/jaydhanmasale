@@ -1,3 +1,5 @@
+import { getBlendPackagingWeightGram } from "@/lib/blend";
+
 export interface ShippingRatesConfig {
   freeShippingAbovePaise: number;
   baseShippingPaise: number;
@@ -11,7 +13,27 @@ export const DEFAULT_SHIPPING_CONFIG: ShippingRatesConfig = {
 };
 
 /**
- * Computes India Post shipping fee in paise based on subtotal & total spice weight.
+ * Computes gross parcel weight for shipping slabs, adding protective packaging
+ * weight for custom blends so a 1kg blend (plus packaging) falls into the
+ * 1001g-1500g India Post slab.
+ */
+export function calculateShippingParcelWeightGram(
+  items: Array<{
+    weightGram: number;
+    quantity: number;
+    isCustomBlend?: boolean;
+  }>
+): number {
+  return items.reduce((sum, item) => {
+    const packagingPerUnit = item.isCustomBlend
+      ? getBlendPackagingWeightGram(item.weightGram)
+      : 0;
+    return sum + (item.weightGram + packagingPerUnit) * item.quantity;
+  }, 0);
+}
+
+/**
+ * Computes India Post shipping fee in paise based on subtotal & parcel weight.
  * - Free shipping when subtotal >= freeShippingAbovePaise
  * - Base rate up to 500g + slab increment per extra 500g
  */

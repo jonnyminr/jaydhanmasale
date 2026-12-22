@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { ArrowLeft, CheckCircle2, Truck } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowLeft, CheckCircle2, Sparkles, Truck } from "lucide-react";
 import { auth } from "@/auth";
 import { Footer } from "@/components/landing/footer";
 import { OrderTimeline } from "@/components/orders/order-timeline";
@@ -12,6 +12,11 @@ import {
 } from "@/components/orders/printable-invoice";
 import { StoreHeader } from "@/components/shared/store-header";
 import { Badge } from "@/components/ui/badge";
+import {
+  getLocalizedSnapshotIngredientName,
+  getOrderItemSummary,
+} from "@/lib/blend";
+import { formatInr, formatWeight } from "@/lib/format";
 import { db } from "@/server/db";
 import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
@@ -29,9 +34,11 @@ export default async function OrderDetailPage({
   params: { id: string };
   searchParams: { paid?: string };
 }) {
-  const [session, t] = await Promise.all([
+  const [session, locale, t, tCart] = await Promise.all([
     auth(),
+    getLocale(),
     getTranslations("orders"),
+    getTranslations("cart"),
   ]);
   if (!session?.user) {
     redirect(`/?login=1&callbackUrl=/orders/${params.id}`);
@@ -152,6 +159,83 @@ export default async function OrderDetailPage({
                 </p>
               )}
             </div>
+          </div>
+
+          <div className="border-t border-sand-200 pt-5">
+            <h2 className="font-serif text-lg font-bold text-cinnamon-700">
+              {t("itemsHeading")}
+            </h2>
+            <ul className="mt-3 space-y-3">
+              {order.items.map((raw) => {
+                const summary = getOrderItemSummary(raw);
+                const snap = summary.blendSnapshot;
+                return (
+                  <li
+                    key={raw.id}
+                    className="rounded-xl border border-sand-200 bg-cream-50/70 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-serif text-base font-bold text-cinnamon-700">
+                            {summary.kind === "blend"
+                              ? tCart("yourBlendTitle", {
+                                  name: summary.name,
+                                  weight: formatWeight(summary.weightGram, locale),
+                                })
+                              : `${summary.name} (${formatWeight(summary.weightGram, locale)})`}
+                          </span>
+                          {summary.kind === "blend" && (
+                            <Badge variant="turmeric">
+                              <Sparkles className="h-3 w-3 text-chili-500" />
+                              {tCart("customBlendBadge")}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs text-cinnamon-500">
+                          {formatInr(summary.unitPrice)} &times;{" "}
+                          {summary.quantity}
+                        </p>
+                      </div>
+                      <span className="font-serif text-base font-bold text-cinnamon-700">
+                        {formatInr(summary.lineTotal)}
+                      </span>
+                    </div>
+
+                    {snap && (
+                      <div className="mt-3 border-t border-sand-200 pt-2.5 text-xs text-cinnamon-600">
+                        <ul className="grid gap-1 sm:grid-cols-2">
+                          {snap.ingredients.map((ing) => (
+                            <li
+                              key={ing.ingredientId}
+                              className="flex justify-between gap-2 rounded-lg bg-cream-100/80 px-2.5 py-1"
+                            >
+                              <span>
+                                {getLocalizedSnapshotIngredientName(ing, locale)}
+                              </span>
+                              <span className="font-medium text-cinnamon-700">
+                                {formatWeight(ing.grams, locale)} &bull;{" "}
+                                {formatInr(ing.linePaise)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-2 text-[11px] text-cinnamon-500">
+                          {t("blendingFeeLine", {
+                            fee: formatInr(snap.makingFeePaise),
+                          })}
+                        </p>
+                        {snap.note && (
+                          <p className="mt-0.5 text-[11px] italic text-cinnamon-500">
+                            {t("customBlendNote", { note: snap.note })}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
 

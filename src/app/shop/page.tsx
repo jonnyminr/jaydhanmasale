@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlertTriangle, Sparkles } from "lucide-react";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
 import { RealtimeStockBadge } from "@/components/shop/realtime-stock-badge";
 import { ShopCatalogClient } from "@/components/shop/shop-catalog-client";
-import { SpiceAiAssistant } from "@/components/shop/spice-ai-assistant";
 import { Badge } from "@/components/ui/badge";
 import type { Locale } from "@/i18n/request";
 import { getOptionalSession } from "@/lib/session";
@@ -32,10 +32,11 @@ function pickString(val: string | string[] | undefined): string | undefined {
 }
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
-  const [session, localeRaw, tShop] = await Promise.all([
+  const [session, localeRaw, tShop, tNav] = await Promise.all([
     getOptionalSession(),
     getLocale(),
     getTranslations("shop"),
+    getTranslations("nav"),
   ]);
   const locale = localeRaw as Locale;
 
@@ -99,6 +100,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </div>
               <div className="flex flex-col items-start gap-2 md:items-end">
                 <RealtimeStockBadge />
+                <Link
+                  href="/create-your-masala"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-turmeric-400 bg-turmeric-50 px-3.5 py-2 text-xs font-semibold text-cinnamon-700 shadow-sm transition-colors hover:border-chili-400 hover:bg-turmeric-100 hover:text-chili-600"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-chili-500" />
+                  {tNav("createMasala")}
+                </Link>
                 {session?.user && (
                   <div className="text-xs text-cinnamon-500">
                     <span className="font-semibold text-cinnamon-700">
@@ -109,8 +117,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </div>
             </div>
           </div>
-
-          <SpiceAiAssistant />
 
           {dbError ? (
             <div className="rounded-2xl border border-chili-200 bg-chili-50 p-8 text-center">

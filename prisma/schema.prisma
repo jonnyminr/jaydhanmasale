@@ -16,6 +16,7 @@ enum Role {
 enum OrderStatus {
   PENDING_PAYMENT
   PAID
+  BLENDING
   PACKED
   SHIPPED
   DELIVERED
@@ -31,19 +32,20 @@ enum PaymentStatus {
 }
 
 model User {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String
-  username     String?   @unique
-  email        String?   @unique
-  phone        String    @unique
+  username     String?  @unique
+  email        String?  @unique
+  phone        String   @unique
   passwordHash String
-  role         Role      @default(CUSTOMER)
-  locale       String    @default("en")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  role         Role     @default(CUSTOMER)
+  locale       String   @default("en")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   addresses    Address[]
   orders       Order[]
+  customBlends CustomBlend[]
 
   @@index([phone])
 }
@@ -74,37 +76,37 @@ model Address {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orders    Order[]
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
 
   @@index([userId])
 }
 
 model Category {
-  id            String    @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
   nameHi        String?
   nameMr        String?
-  slug          String    @unique
+  slug          String   @unique
   description   String?
   descriptionHi String?
   descriptionMr String?
   imageUrl      String?
-  sortOrder     Int       @default(0)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  products      Product[]
+  products Product[]
 
   @@index([slug])
 }
 
 model Product {
-  id            String           @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
   nameHi        String?
   nameMr        String?
-  slug          String           @unique
+  slug          String   @unique
   description   String
   descriptionHi String?
   descriptionMr String?
@@ -114,7 +116,7 @@ model Product {
   usageTips     String?
   usageTipsHi   String?
   usageTipsMr   String?
-  shelfLife     String?          @default("12 months from packaging")
+  shelfLife     String?  @default("12 months from packaging")
   shelfLifeHi   String?
   shelfLifeMr   String?
   origin        String?
@@ -122,13 +124,13 @@ model Product {
   originMr      String?
   imageUrl      String
   categoryId    String
-  isActive      Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  isActive      Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  variants      ProductVariant[]
+  category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants ProductVariant[]
 
   @@index([slug])
   @@index([categoryId])
@@ -136,14 +138,14 @@ model Product {
 }
 
 model ProductVariant {
-  id         String      @id @default(cuid())
+  id         String   @id @default(cuid())
   productId  String
   weightGram Int
-  priceInr   Int         // Stored in paise (e.g., Rs. 199 -> 19900)
-  stock      Int         @default(0)
-  sku        String      @unique
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  priceInr   Int // Stored in paise (e.g., Rs. 199 -> 19900)
+  stock      Int      @default(0)
+  sku        String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems OrderItem[]
@@ -158,9 +160,9 @@ model Order {
   userId          String
   addressId       String
   addressSnapshot Json
-  subtotal        Int         // Paise
-  shippingFee     Int         // Paise
-  total           Int         // Paise
+  subtotal        Int // Paise
+  shippingFee     Int // Paise
+  total           Int // Paise
   totalWeightGram Int         @default(0)
   status          OrderStatus @default(PENDING_PAYMENT)
   trackingNumber  String?
@@ -173,10 +175,10 @@ model Order {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  address         Address     @relation(fields: [addressId], references: [id], onDelete: Restrict)
-  items           OrderItem[]
-  payments        Payment[]
+  user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address  Address     @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
 
   @@index([userId])
   @@index([status])
@@ -184,19 +186,23 @@ model Order {
 }
 
 model OrderItem {
-  id                  String         @id @default(cuid())
+  id                  String  @id @default(cuid())
   orderId             String
-  variantId           String
+  variantId           String?
+  customBlendId       String?
   productNameSnapshot String
   weightGramSnapshot  Int
   quantity            Int
-  unitPrice           Int            // Paise snapshot at time of order
+  unitPrice           Int // Paise snapshot at time of order
+  blendSnapshot       Json?
 
-  order               Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variant             ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  customBlend CustomBlend?    @relation(fields: [customBlendId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
   @@index([variantId])
+  @@index([customBlendId])
 }
 
 model Payment {
@@ -205,26 +211,78 @@ model Payment {
   razorpayOrderId   String        @unique
   razorpayPaymentId String?       @unique
   status            PaymentStatus @default(CREATED)
-  amount            Int           // Paise
+  amount            Int // Paise
   currency          String        @default("INR")
   rawWebhook        Json?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([razorpayOrderId])
 }
 
 model StoreSetting {
-  id                       String   @id @default("default")
-  storeName                String   @default("Jaydhan Masale")
-  fssaiNumber              String   @default("11524000000000")
-  supportEmail             String   @default("namaste@jaydhanmasale.in")
-  supportPhone             String   @default("+91 98200 00000")
-  freeShippingAbovePaise   Int      @default(99900)
-  baseShippingPaise        Int      @default(5500)
-  per500gAdditionalPaise   Int      @default(2500)
-  updatedAt                DateTime @updatedAt
+  id                      String   @id @default("default")
+  storeName               String   @default("Jaydhan Masale")
+  fssaiNumber             String   @default("11524000000000")
+  supportEmail            String   @default("namaste@jaydhanmasale.in")
+  supportPhone            String   @default("+91 98200 00000")
+  freeShippingAbovePaise  Int      @default(99900)
+  baseShippingPaise       Int      @default(5500)
+  per500gAdditionalPaise  Int      @default(2500)
+  blendMakingFee100Paise  Int      @default(2500)
+  blendMakingFee1000Paise Int      @default(9500)
+  updatedAt               DateTime @updatedAt
+}
+
+model Ingredient {
+  id                String                  @id @default(cuid())
+  slug              String                  @unique
+  pricePerGramPaise Int // paise per gram
+  stockGram         Int                     @default(0)
+  heatLevel         Int                     @default(0) // 0 to 5
+  imageUrl          String?
+  isActive          Boolean                 @default(true)
+  translations      IngredientTranslation[]
+  blendItems        CustomBlendItem[]
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+}
+
+model IngredientTranslation {
+  id           String     @id @default(cuid())
+  ingredientId String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  locale       String // "en" | "hi" | "mr"
+  name         String
+  flavourNotes String?
+
+  @@unique([ingredientId, locale])
+}
+
+model CustomBlend {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id])
+  name       String
+  totalGram  Int // only 100 or 1000
+  note       String?
+  items      CustomBlendItem[]
+  orderItems OrderItem[]
+  createdAt  DateTime          @default(now())
+
+  @@index([userId])
+}
+
+model CustomBlendItem {
+  id           String      @id @default(cuid())
+  blendId      String
+  blend        CustomBlend @relation(fields: [blendId], references: [id], onDelete: Cascade)
+  ingredientId String
+  ingredient   Ingredient  @relation(fields: [ingredientId], references: [id])
+  grams        Int
+
+  @@unique([blendId, ingredientId])
 }

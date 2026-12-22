@@ -399,6 +399,8 @@ export const getStoreShippingConfig = unstable_cache(
         freeShippingAbovePaise: setting?.freeShippingAbovePaise ?? 99900,
         baseShippingPaise: setting?.baseShippingPaise ?? 5500,
         per500gAdditionalPaise: setting?.per500gAdditionalPaise ?? 2500,
+        blendMakingFee100Paise: setting?.blendMakingFee100Paise ?? 2500,
+        blendMakingFee1000Paise: setting?.blendMakingFee1000Paise ?? 9500,
       };
     } catch {
       return {
@@ -409,6 +411,8 @@ export const getStoreShippingConfig = unstable_cache(
         freeShippingAbovePaise: 99900,
         baseShippingPaise: 5500,
         per500gAdditionalPaise: 2500,
+        blendMakingFee100Paise: 2500,
+        blendMakingFee1000Paise: 9500,
       };
     }
   },

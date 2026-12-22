@@ -1,6 +1,7 @@
 import { LandingNavbar } from "@/components/landing/navbar";
 import { HeroSection } from "@/components/landing/hero";
 import { FeaturedProductsSection } from "@/components/landing/featured-products";
+import { CustomBlendSection } from "@/components/landing/custom-blend-section";
 import { CategoriesSection } from "@/components/landing/categories-section";
 import { BrandStorySection } from "@/components/landing/brand-story";
 import { WhyUsSection } from "@/components/landing/why-us";
@@ -16,6 +17,7 @@ export default function LandingPage() {
       <main className="flex-1">
         <HeroSection />
         <FeaturedProductsSection />
+        <CustomBlendSection />
         <CategoriesSection />
         <BrandStorySection />
         <WhyUsSection />
