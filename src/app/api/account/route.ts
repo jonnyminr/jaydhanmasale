@@ -4,13 +4,11 @@ import { auth } from "@/auth";
 import { db } from "@/server/db";
 
 const updateProfileSchema = z.object({
-  name: z.string().trim().min(2, "Full name must be at least 2 characters").max(80),
-  email: z
+  name: z
     .string()
     .trim()
-    .email("Enter a valid email address")
-    .optional()
-    .or(z.literal("")),
+    .min(2, "Full name must be at least 2 characters")
+    .max(80),
   locale: z.enum(["en", "hi", "mr"]).optional(),
 });
 
@@ -30,7 +28,9 @@ export async function GET() {
         id: true,
         name: true,
         phone: true,
+        phoneVerifiedAt: true,
         email: true,
+        emailVerifiedAt: true,
         role: true,
         locale: true,
         createdAt: true,
@@ -41,7 +41,13 @@ export async function GET() {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ user });
+    return NextResponse.json({
+      user: {
+        ...user,
+        phoneVerified: Boolean(user.phoneVerifiedAt),
+        emailVerified: Boolean(user.emailVerifiedAt),
+      },
+    });
   } catch (error) {
     console.error("Get account error:", error);
     return NextResponse.json(
@@ -70,45 +76,35 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const emailValue = parsed.data.email || null;
-    if (emailValue) {
-      const existing = await db.user.findFirst({
-        where: {
-          email: emailValue,
-          id: { not: session.user.id },
-        },
-        select: { id: true },
-      });
-      if (existing) {
-        return NextResponse.json(
-          { error: "That email is already linked to another account." },
-          { status: 409 }
-        );
-      }
-    }
-
+    // Security rule: never store an unverified email via profile update.
+    // Email is set only from verified Google OAuth.
     const updated = await db.user.update({
       where: { id: session.user.id },
       data: {
         name: parsed.data.name,
-        email: emailValue,
         ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
       },
       select: {
         id: true,
         name: true,
         phone: true,
+        phoneVerifiedAt: true,
         email: true,
         role: true,
         locale: true,
       },
     });
 
-    return NextResponse.json({ user: updated });
+    return NextResponse.json({
+      user: {
+        ...updated,
+        phoneVerified: Boolean(updated.phoneVerifiedAt),
+      },
+    });
   } catch (error) {
     console.error("Update account error:", error);
     return NextResponse.json(
-      { error: "Unable to update profile right now." },
+      { error: "Unable to update profile." },
       { status: 500 }
     );
   }

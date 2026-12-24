@@ -32,16 +32,20 @@ enum PaymentStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  username     String?  @unique
-  email        String?  @unique
-  phone        String   @unique
-  passwordHash String
-  role         Role     @default(CUSTOMER)
-  locale       String   @default("en")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(cuid())
+  name            String?
+  username        String?   @unique
+  email           String?   @unique
+  phone           String?   @unique
+  passwordHash    String?
+  googleId        String?   @unique
+  image           String?
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  role            Role      @default(CUSTOMER)
+  locale          String    @default("en")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   addresses    Address[]
   orders       Order[]

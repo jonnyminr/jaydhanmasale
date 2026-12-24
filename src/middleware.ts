@@ -37,6 +37,7 @@ const protectedHandler = auth((req) => {
   const { pathname, search } = req.nextUrl;
 
   if (
+    pathname === "/admin-login" ||
     pathname.startsWith("/api/auth") ||
     pathname === "/api/webhooks/razorpay" ||
     pathname === "/api/realtime/stock" ||
@@ -44,6 +45,10 @@ const protectedHandler = auth((req) => {
     pathname === "/api/ingredients"
   ) {
     return NextResponse.next();
+  }
+
+  if (pathname === "/admin/login") {
+    return NextResponse.redirect(new URL("/admin-login", req.url));
   }
 
   const sessionUser = req.auth?.user;
@@ -56,7 +61,17 @@ const protectedHandler = auth((req) => {
     );
   }
 
-  // Unauthenticated access to checkout/orders/account/admin -> redirect with login modal open
+  // Admin-only protection for /admin and /api/admin/*
+  const isAdminApi = pathname.startsWith("/api/admin");
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (!sessionUser && isAdminPage) {
+    const adminLoginUrl = new URL("/admin-login", req.url);
+    adminLoginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
+    return NextResponse.redirect(adminLoginUrl);
+  }
+
+  // Unauthenticated access to checkout/orders/account/create-your-masala -> redirect with login modal open
   if (!sessionUser) {
     const landingPath = pathname.startsWith("/checkout") ? "/cart" : "/";
     const redirectUrl = new URL(landingPath, req.url);
@@ -64,10 +79,6 @@ const protectedHandler = auth((req) => {
     redirectUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
     return NextResponse.redirect(redirectUrl);
   }
-
-  // Admin-only protection for /admin and /api/admin/*
-  const isAdminApi = pathname.startsWith("/api/admin");
-  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
 
   if ((isAdminApi || isAdminPage) && sessionUser.role !== "ADMIN") {
     if (isAdminApi) {

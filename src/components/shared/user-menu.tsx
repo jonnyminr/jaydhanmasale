@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function getInitials(name?: string | null, phone?: string) {
+function getInitials(name?: string | null, phone?: string | null) {
   const source = (name || phone || "U").trim();
   const parts = source.split(/\s+/);
   if (parts.length >= 2) {

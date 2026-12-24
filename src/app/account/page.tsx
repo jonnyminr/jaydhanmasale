@@ -62,8 +62,8 @@ export default async function AccountPage() {
         <AccountClient
           profile={{
             id: user.id,
-            name: user.name,
-            phone: user.phone,
+            name: user.name ?? "",
+            phone: user.phone ?? "",
             email: user.email,
             role: user.role,
             locale: user.locale,

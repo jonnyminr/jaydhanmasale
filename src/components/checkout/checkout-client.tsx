@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -18,11 +19,14 @@ import {
   Loader2,
   Lock,
   MapPin,
+  Phone,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { OtpDigitInput } from "@/components/auth/otp-digit-input";
 import { BlendCartLineDetails } from "@/components/cart/blend-cart-details";
 import { SpiceImage } from "@/components/shared/spice-image";
 import { Badge } from "@/components/ui/badge";
@@ -106,16 +110,20 @@ export function CheckoutClient({
   razorpayKeyId,
   userDefaultName,
   userDefaultPhone,
+  initialPhoneVerified,
 }: {
   initialAddresses: SavedAddressItem[];
   shippingConfig: ShippingRatesConfig;
   razorpayKeyId: string;
   userDefaultName: string;
   userDefaultPhone: string;
+  initialPhoneVerified: boolean;
 }) {
   const router = useRouter();
+  const { update } = useSession();
   const locale = useLocale();
   const t = useTranslations("checkout");
+  const tAuth = useTranslations("auth");
   const tCart = useTranslations("cart");
   const tAccount = useTranslations("account");
   const tCommon = useTranslations("common");
@@ -139,12 +147,120 @@ export function CheckoutClient({
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
   const [razorpayLoaded, setRazorpayLoaded] = React.useState(false);
 
+  const [phoneVerified, setPhoneVerified] = React.useState(initialPhoneVerified);
+  const [verifiedPhone, setVerifiedPhone] = React.useState(userDefaultPhone);
+  const [verifyPhoneInput, setVerifyPhoneInput] = React.useState(
+    userDefaultPhone || initialAddresses[0]?.phone || ""
+  );
+  const [verifyOtpCode, setVerifyOtpCode] = React.useState("");
+  const [verifyOtpSent, setVerifyOtpSent] = React.useState(false);
+  const [verifyResendSeconds, setVerifyResendSeconds] = React.useState(0);
+  const [verifyLoading, setVerifyLoading] = React.useState(false);
+  const [verifyError, setVerifyError] = React.useState<string | null>(null);
+  const verifyingCheckoutOtpRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (verifyResendSeconds <= 0) return;
+    const timer = window.setTimeout(() => {
+      setVerifyResendSeconds((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [verifyResendSeconds]);
+
   React.useEffect(() => {
     setMounted(true);
     if (typeof window !== "undefined" && window.Razorpay) {
       setRazorpayLoaded(true);
     }
   }, []);
+
+  async function requestCheckoutVerifyOtp(isResend = false) {
+    setVerifyError(null);
+    const cleaned = verifyPhoneInput.trim();
+    if (!/^[6-9]\d{9}$/.test(cleaned)) {
+      setVerifyError(tAuth("errors.invalidPhone"));
+      return;
+    }
+
+    setVerifyLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleaned }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (
+          typeof data?.retryAfterSeconds === "number" &&
+          data.retryAfterSeconds <= 60
+        ) {
+          setVerifyResendSeconds(data.retryAfterSeconds);
+        }
+        setVerifyError(data?.error || tAuth("errors.otpSendFailed"));
+        return;
+      }
+
+      setVerifyOtpSent(true);
+      setVerifyOtpCode("");
+      setVerifyResendSeconds(
+        typeof data?.resendInSeconds === "number" ? data.resendInSeconds : 30
+      );
+      if (isResend) {
+        toast.success(tAuth("otpSentToast", { phone: cleaned }));
+      }
+    } catch {
+      setVerifyError(tAuth("errors.networkError"));
+    } finally {
+      setVerifyLoading(false);
+    }
+  }
+
+  async function submitCheckoutVerifyOtp(otpToVerify: string) {
+    if (verifyingCheckoutOtpRef.current) return;
+    verifyingCheckoutOtpRef.current = true;
+    setVerifyError(null);
+    setVerifyLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/verify-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: verifyPhoneInput.trim(),
+          otp: otpToVerify.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setVerifyError(data?.error || tAuth("errors.invalidCredentials"));
+        return;
+      }
+
+      await update({ survivingUserId: data.survivingUserId });
+
+      if (data.merged) {
+        const addrRes = await fetch("/api/addresses");
+        const addrData = await addrRes.json().catch(() => ({}));
+        if (addrRes.ok && Array.isArray(addrData?.addresses)) {
+          setAddresses(addrData.addresses);
+        }
+        toast.success(t("accountMergedToast"));
+      } else {
+        toast.success(t("phoneVerifiedToast"));
+      }
+
+      setVerifiedPhone(data.phone || verifyPhoneInput);
+      setPhoneVerified(true);
+      setCheckoutError(null);
+      router.refresh();
+    } catch {
+      setVerifyError(tAuth("errors.networkError"));
+    } finally {
+      verifyingCheckoutOtpRef.current = false;
+      setVerifyLoading(false);
+    }
+  }
 
   const {
     register,
@@ -254,6 +370,10 @@ export function CheckoutClient({
 
       const orderData = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (orderData?.code === "PHONE_VERIFICATION_REQUIRED") {
+          setPhoneVerified(false);
+          setStep(3);
+        }
         setCheckoutError(
           orderData?.error || "Unable to create Razorpay order."
         );
@@ -879,58 +999,215 @@ export function CheckoutClient({
                 </h2>
               </div>
 
-              <div className="rounded-2xl border border-turmeric-300/80 bg-turmeric-50/60 p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-chili-500 text-cream-50">
-                      <CreditCard className="h-5 w-5" />
+              {!phoneVerified ? (
+                <div className="space-y-4 rounded-2xl border border-turmeric-300 bg-turmeric-50/70 p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-chili-500 text-cream-50">
+                      <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="font-serif text-lg font-bold text-cinnamon-700">
-                        {t("payNow", { amount: formatInr(totalPaise) })}
-                      </p>
-                      <p className="text-xs text-cinnamon-500">
-                        {selectedAddress.city} - {selectedAddress.pincode}
+                      <h3 className="font-serif text-lg font-bold text-cinnamon-700">
+                        {t("verifyPhoneTitle")}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-cinnamon-600">
+                        {t("verifyPhoneDesc")}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="cardamom">
-                    <Lock className="h-3 w-3" />
-                    Razorpay
-                  </Badge>
+
+                  {verifyError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-xl border border-chili-200 bg-chili-50 px-3.5 py-2.5 text-xs font-medium text-chili-700"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{verifyError}</span>
+                    </div>
+                  )}
+
+                  {!verifyOtpSent ? (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <div className="flex-1">
+                        <label
+                          htmlFor="checkout-verify-phone"
+                          className="mb-1 block text-xs font-semibold text-cinnamon-700"
+                        >
+                          {tAuth("phoneLabel")}
+                        </label>
+                        <div className="relative flex items-center">
+                          <span className="pointer-events-none absolute left-3 inline-flex items-center gap-1 border-r border-sand-300 pr-2 text-xs font-bold text-cinnamon-700">
+                            <Phone className="h-3.5 w-3.5 text-cinnamon-500" />
+                            +91
+                          </span>
+                          <Input
+                            id="checkout-verify-phone"
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            placeholder={tAuth("phonePlaceholder")}
+                            value={verifyPhoneInput}
+                            onChange={(e) =>
+                              setVerifyPhoneInput(
+                                e.target.value.replace(/\D/g, "").slice(0, 10)
+                              )
+                            }
+                            className="bg-cream-50 pl-[4.5rem]"
+                            disabled={verifyLoading}
+                          />
+                        </div>
+                      </div>
+
+                      <Button
+                        type="button"
+                        disabled={verifyLoading}
+                        onClick={() => void requestCheckoutVerifyOtp(false)}
+                      >
+                        {verifyLoading ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {tAuth("sendingOtp")}
+                          </>
+                        ) : (
+                          tAuth("sendOtp")
+                        )}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-cinnamon-700">
+                          {tAuth("otpSentTo", { phone: verifyPhoneInput })}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={verifyLoading}
+                          onClick={() => {
+                            setVerifyOtpSent(false);
+                            setVerifyOtpCode("");
+                            setVerifyError(null);
+                          }}
+                          className="font-semibold text-chili-600 hover:underline"
+                        >
+                          {tAuth("changeNumber")}
+                        </button>
+                      </div>
+
+                      <OtpDigitInput
+                        value={verifyOtpCode}
+                        onChange={(next) => {
+                          if (verifyError) setVerifyError(null);
+                          setVerifyOtpCode(next);
+                        }}
+                        onComplete={(fullOtp) => {
+                          void submitCheckoutVerifyOtp(fullOtp);
+                        }}
+                        disabled={verifyLoading}
+                        hasError={Boolean(verifyError)}
+                        ariaLabelPrefix={tAuth("otpDigitPrefix")}
+                      />
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        {verifyResendSeconds > 0 ? (
+                          <span className="text-cinnamon-500">
+                            {tAuth("resendIn", { seconds: verifyResendSeconds })}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={verifyLoading}
+                            onClick={() => void requestCheckoutVerifyOtp(true)}
+                            className="font-semibold text-chili-600 hover:underline"
+                          >
+                            {tAuth("resendOtp")}
+                          </button>
+                        )}
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={verifyLoading || verifyOtpCode.length < 6}
+                          onClick={() =>
+                            void submitCheckoutVerifyOtp(verifyOtpCode)
+                          }
+                        >
+                          {verifyLoading ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              {t("verifyingPhoneBtn")}
+                            </>
+                          ) : (
+                            t("verifyPhoneBtn")
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
+              ) : (
+                <>
+                  {verifiedPhone && (
+                    <div className="inline-flex items-center gap-2 rounded-full border border-cardamom-200 bg-cardamom-50 px-3.5 py-1.5 text-xs font-semibold text-cardamom-700">
+                      <CheckCircle2 className="h-4 w-4 text-cardamom-600" />
+                      {t("phoneVerifiedBadge", { phone: verifiedPhone })}
+                    </div>
+                  )}
+
+                  <div className="rounded-2xl border border-turmeric-300/80 bg-turmeric-50/60 p-5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-chili-500 text-cream-50">
+                          <CreditCard className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="font-serif text-lg font-bold text-cinnamon-700">
+                            {t("payNow", { amount: formatInr(totalPaise) })}
+                          </p>
+                          <p className="text-xs text-cinnamon-500">
+                            {selectedAddress.city} - {selectedAddress.pincode}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant="cardamom">
+                        <Lock className="h-3 w-3" />
+                        Razorpay
+                      </Badge>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-sand-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={paying}
+                  disabled={paying || verifyLoading}
                   onClick={() => setStep(2)}
                 >
                   <ArrowLeft className="h-4 w-4" />
                   {t("backToReview")}
                 </Button>
 
-                <Button
-                  type="button"
-                  size="lg"
-                  disabled={paying}
-                  onClick={() => void handleStartPayment()}
-                  className="sm:min-w-[240px]"
-                >
-                  {paying ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      {t("paying")}
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-4 w-4" />
-                      {t("payNow", { amount: formatInr(totalPaise) })}
-                    </>
-                  )}
-                </Button>
+                {phoneVerified && (
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={paying}
+                    onClick={() => void handleStartPayment()}
+                    className="sm:min-w-[240px]"
+                  >
+                    {paying ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t("paying")}
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="h-4 w-4" />
+                        {t("payNow", { amount: formatInr(totalPaise) })}
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
             </section>
           )}

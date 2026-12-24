@@ -36,6 +36,13 @@ export default async function RefundPolicyPage() {
         </h2>
         <p>{t("s3Body")}</p>
       </section>
+
+      <section className="space-y-2">
+        <h2 className="font-serif text-xl font-semibold text-cinnamon-700">
+          {t("s4Title")}
+        </h2>
+        <p>{t("s4Body")}</p>
+      </section>
     </PolicyShell>
   );
 }

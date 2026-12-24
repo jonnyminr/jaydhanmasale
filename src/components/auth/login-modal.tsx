@@ -1,34 +1,57 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession, signIn, useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
-  Eye,
-  EyeOff,
-  KeyRound,
+  ArrowRight,
   Loader2,
-  Lock,
   Phone,
-  UserPlus,
+  Sparkles,
+  User as UserIcon,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuthModal } from "@/components/auth/auth-context";
+import { OtpDigitInput } from "@/components/auth/otp-digit-input";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 function isSafeInternalPath(path: string | null): path is string {
   if (!path) return false;
   return path.startsWith("/") && !path.startsWith("//");
 }
 
-type ModalTab = "login" | "register";
+type ModalScreen = "phone" | "otp" | "name";
+
+function GoogleGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.86z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.07.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"
+      />
+    </svg>
+  );
+}
 
 export function LoginModal() {
   const router = useRouter();
@@ -37,59 +60,60 @@ export function LoginModal() {
   const { update } = useSession();
   const { isOpen, callbackUrl, fromRedirect, closeModal } = useAuthModal();
 
-  const [tab, setTab] = React.useState<ModalTab>("login");
-
+  const [screen, setScreen] = React.useState<ModalScreen>("phone");
   const [phone, setPhone] = React.useState("");
   const [otp, setOtp] = React.useState("");
-  const [otpSent, setOtpSent] = React.useState(false);
-  const [devOtpHint, setDevOtpHint] = React.useState<string | null>(null);
-
-  const [regName, setRegName] = React.useState("");
-  const [regPhone, setRegPhone] = React.useState("");
-  const [regPassword, setRegPassword] = React.useState("");
-  const [regConfirmPassword, setRegConfirmPassword] = React.useState("");
-  const [showRegPassword, setShowRegPassword] = React.useState(false);
+  const [resendSeconds, setResendSeconds] = React.useState(0);
+  const [fullName, setFullName] = React.useState("");
 
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
 
   const modalRef = React.useRef<HTMLDivElement>(null);
   const phoneInputRef = React.useRef<HTMLInputElement>(null);
-  const otpInputRef = React.useRef<HTMLInputElement>(null);
   const nameInputRef = React.useRef<HTMLInputElement>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  const verifyingOtpRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResendSeconds((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
 
   React.useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
       setError(null);
       const timer = window.setTimeout(() => {
-        if (tab === "login") {
-          if (otpSent) {
-            otpInputRef.current?.focus();
-          } else {
-            phoneInputRef.current?.focus();
-          }
-        } else {
+        if (screen === "phone") {
+          phoneInputRef.current?.focus();
+        } else if (screen === "name") {
           nameInputRef.current?.focus();
         }
-      }, 20);
+      }, 25);
       return () => window.clearTimeout(timer);
     } else if (previousFocusRef.current) {
       previousFocusRef.current.focus?.();
       previousFocusRef.current = null;
-      setTab("login");
-      setOtpSent(false);
+      setScreen("phone");
+      setPhone("");
       setOtp("");
-      setDevOtpHint(null);
+      setResendSeconds(0);
+      setFullName("");
+      setIsGoogleLoading(false);
     }
-  }, [isOpen, tab, otpSent]);
+  }, [isOpen, screen]);
 
   React.useEffect(() => {
     if (!isOpen) return;
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        if (isSubmitting || isGoogleLoading) return;
         e.preventDefault();
         closeModal();
         return;
@@ -116,15 +140,9 @@ export function LoginModal() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, closeModal]);
+  }, [isOpen, isSubmitting, isGoogleLoading, closeModal]);
 
-  function switchTab(nextTab: ModalTab) {
-    setError(null);
-    setTab(nextTab);
-  }
-
-  async function completePostLoginRedirect() {
-    await update();
+  const finishAndRedirect = React.useCallback(async () => {
     const session = await getSession();
     const role = session?.user?.role;
 
@@ -139,22 +157,17 @@ export function LoginModal() {
     }
 
     closeModal();
+    setScreen("phone");
     setPhone("");
     setOtp("");
-    setOtpSent(false);
-    setDevOtpHint(null);
-    setRegName("");
-    setRegPhone("");
-    setRegPassword("");
-    setRegConfirmPassword("");
+    setFullName("");
+    setResendSeconds(0);
     router.push(destination);
     router.refresh();
-  }
+  }, [callbackUrl, fromRedirect, closeModal, router]);
 
-  async function handleSendOtp(e?: React.FormEvent) {
-    if (e) e.preventDefault();
+  async function requestOtp(isResend = false) {
     setError(null);
-
     const cleanedPhone = phone.trim();
     if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
       setError(t("errors.invalidPhone"));
@@ -162,7 +175,6 @@ export function LoginModal() {
     }
 
     setIsSubmitting(true);
-
     try {
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
@@ -173,51 +185,21 @@ export function LoginModal() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data?.error || t("errors.otpSendFailed"));
-        setIsSubmitting(false);
-        return;
-      }
-
-      setOtpSent(true);
-      setOtp("");
-      setDevOtpHint(data?.devOtp ?? null);
-      toast.success(t("otpSentToast", { phone: cleanedPhone }));
-    } catch {
-      setError(t("errors.networkError"));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleVerifyOtpSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-
-    if (!/^\d{6}$/.test(otp.trim())) {
-      setError(t("errors.invalidOtp"));
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const result = await signIn("credentials", {
-        phone: phone.trim(),
-        otp: otp.trim(),
-        redirect: false,
-      });
-
-      if (!result || result.error) {
-        if (result?.code === "rate_limited") {
-          setError(t("errors.rateLimited"));
-        } else {
-          setError(t("errors.invalidCredentials"));
+        if (typeof data?.retryAfterSeconds === "number" && data.retryAfterSeconds <= 60) {
+          setResendSeconds(data.retryAfterSeconds);
         }
-        setIsSubmitting(false);
+        setError(data?.error || t("errors.otpSendFailed"));
         return;
       }
 
-      await completePostLoginRedirect();
+      setScreen("otp");
+      setOtp("");
+      setResendSeconds(
+        typeof data?.resendInSeconds === "number" ? data.resendInSeconds : 30
+      );
+      if (isResend) {
+        toast.success(t("otpSentToast", { phone: cleanedPhone }));
+      }
     } catch {
       setError(t("errors.networkError"));
     } finally {
@@ -225,204 +207,240 @@ export function LoginModal() {
     }
   }
 
-  async function handleRegisterSubmit(e: React.FormEvent) {
+  function handlePhoneSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    void requestOtp(false);
+  }
+
+  const submitOtpCode = React.useCallback(
+    async (codeToVerify: string) => {
+      if (verifyingOtpRef.current) return;
+      setError(null);
+
+      const cleanOtp = codeToVerify.trim();
+      if (!/^\d{6}$/.test(cleanOtp)) {
+        setError(t("errors.invalidOtp"));
+        return;
+      }
+
+      verifyingOtpRef.current = true;
+      setIsSubmitting(true);
+      try {
+        const result = await signIn("phone-otp", {
+          phone: phone.trim(),
+          otp: cleanOtp,
+          redirect: false,
+        });
+
+        if (!result || result.error) {
+          if (result?.code === "rate_limited") {
+            setError(t("errors.rateLimited"));
+          } else {
+            setError(t("errors.invalidCredentials"));
+          }
+          return;
+        }
+
+        await update();
+        const session = await getSession();
+        const existingName = session?.user?.name?.trim() ?? "";
+
+        if (existingName.length < 2) {
+          setScreen("name");
+          return;
+        }
+
+        toast.success(t("welcomeUserToast", { name: existingName }));
+        await finishAndRedirect();
+      } catch {
+        setError(t("errors.networkError"));
+      } finally {
+        verifyingOtpRef.current = false;
+        setIsSubmitting(false);
+      }
+    },
+    [phone, t, update, finishAndRedirect]
+  );
+
+  async function handleSaveName(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    const cleanedPhone = regPhone.trim();
-    if (regName.trim().length < 2) {
+    const cleanedName = fullName.trim();
+    if (cleanedName.length < 2) {
       setError(t("errors.nameTooShort"));
       return;
     }
-    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
-      setError(t("errors.invalidPhone"));
-      return;
-    }
-    if (regPassword.length < 8) {
-      setError(t("errors.passwordTooShort"));
-      return;
-    }
-    if (regPassword !== regConfirmPassword) {
-      setError(t("errors.passwordMismatch"));
-      return;
-    }
 
     setIsSubmitting(true);
-
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
+      const res = await fetch("/api/account", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: regName.trim(),
-          phone: cleanedPhone,
-          password: regPassword,
+          name: cleanedName,
           locale,
         }),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
-        setError(data?.error || t("errors.createFailed"));
-        setIsSubmitting(false);
+        setError(data?.error || t("errors.networkError"));
         return;
       }
 
-      const signInRes = await signIn("credentials", {
-        phone: cleanedPhone,
-        password: regPassword,
-        redirect: false,
-      });
-
-      if (!signInRes || signInRes.error) {
-        toast.success(t("errors.createdLoginWithOtp"));
-        setPhone(cleanedPhone);
-        switchTab("login");
-        setIsSubmitting(false);
-        return;
-      }
-
-      toast.success(t("welcomeUserToast", { name: regName.trim() }));
-      await completePostLoginRedirect();
+      await update();
+      toast.success(t("welcomeUserToast", { name: cleanedName }));
+      await finishAndRedirect();
     } catch {
       setError(t("errors.networkError"));
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function handleGoogleContinue() {
+    setError(null);
+    setIsGoogleLoading(true);
+    const targetUrl =
+      isSafeInternalPath(callbackUrl) && callbackUrl !== "/"
+        ? callbackUrl
+        : "/shop";
+    await signIn("google", { callbackUrl: targetUrl });
   }
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div
-          data-auth-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="login-modal-title"
-          aria-describedby="login-modal-description"
+        <motion.div
+          key="auth-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-cinnamon-900/55 p-4 backdrop-blur-md"
+          onMouseDown={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              !isSubmitting &&
+              !isGoogleLoading &&
+              screen !== "name"
+            ) {
+              closeModal();
+            }
+          }}
         >
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={closeModal}
-            className="fixed inset-0 bg-cinnamon-900/55 backdrop-blur-md"
-            aria-hidden="true"
-          />
-
-          <motion.div
             ref={modalRef}
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 my-auto w-full max-w-md overflow-hidden rounded-2xl border border-sand-300 bg-cream-50 p-6 shadow-warm-lg sm:p-8"
+            className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-sand-300 bg-cream-100 p-6 shadow-warm-lg sm:p-8"
           >
-            <button
-              type="button"
-              onClick={closeModal}
-              aria-label={t("closeLabel")}
-              className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-cinnamon-400 transition-colors hover:bg-sand-100 hover:text-cinnamon-700"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            {/* Header row: Language Switcher + Close */}
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <LanguageSwitcher compact />
+              {screen !== "name" && (
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label={t("closeLabel")}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-cinnamon-500 transition-colors hover:bg-sand-200 hover:text-cinnamon-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              )}
+            </div>
 
-            <div className="mb-5">
+            {/* Brand Logo + Screen Heading */}
+            <div className="flex flex-col items-center text-center">
               <BrandLogo size="sm" />
-
-              <div
-                role="tablist"
-                aria-label="Account mode"
-                className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-sand-300 bg-sand-100 p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "login"}
-                  onClick={() => switchTab("login")}
-                  className={cn(
-                    "rounded-lg py-2 text-sm font-semibold transition-all",
-                    tab === "login"
-                      ? "bg-cream-50 text-cinnamon-700 shadow-sm"
-                      : "text-cinnamon-500 hover:text-cinnamon-700"
-                  )}
-                >
-                  {t("tabLogin")}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "register"}
-                  onClick={() => switchTab("register")}
-                  className={cn(
-                    "rounded-lg py-2 text-sm font-semibold transition-all",
-                    tab === "register"
-                      ? "bg-cream-50 text-cinnamon-700 shadow-sm"
-                      : "text-cinnamon-500 hover:text-cinnamon-700"
-                  )}
-                >
-                  {t("tabRegister")}
-                </button>
-              </div>
-
               <h2
-                id="login-modal-title"
+                id="auth-modal-title"
                 className="mt-4 font-serif text-2xl font-bold text-cinnamon-700"
               >
-                {tab === "login" ? t("titleLogin") : t("titleRegister")}
+                {screen === "phone"
+                  ? t("unifiedTitle")
+                  : screen === "otp"
+                    ? t("otpScreenTitle")
+                    : t("namePromptTitle")}
               </h2>
-              <p
-                id="login-modal-description"
-                className="mt-1 text-sm leading-relaxed text-cinnamon-500"
-              >
-                {tab === "login" ? t("descLogin") : t("descRegister")}
+              <p className="mt-1.5 text-sm leading-relaxed text-cinnamon-500">
+                {screen === "phone"
+                  ? t("unifiedSubtitle")
+                  : screen === "otp"
+                    ? t("otpSentTo", { phone })
+                    : t("namePromptDesc")}
               </p>
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-xl border border-chili-200 bg-chili-50 px-3.5 py-3 text-sm text-chili-700"
+                className="mt-4 flex items-start gap-2 rounded-xl border border-chili-200 bg-chili-50 px-3.5 py-2.5 text-xs font-medium text-chili-600"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-chili-500" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            {tab === "login" ? (
-              !otpSent ? (
-                <form onSubmit={handleSendOtp} className="space-y-4" noValidate>
+            {/* SCREEN 1: Google + Mobile +91 + Send OTP */}
+            {screen === "phone" && (
+              <div className="mt-5 space-y-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={isGoogleLoading || isSubmitting}
+                  onClick={handleGoogleContinue}
+                  className="w-full border-sand-300 bg-cream-50 font-semibold text-cinnamon-700 hover:bg-sand-100"
+                >
+                  {isGoogleLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <GoogleGlyph />
+                  )}
+                  {t("continueGoogle")}
+                </Button>
+
+                <div className="relative flex items-center py-1">
+                  <div className="flex-1 border-t border-sand-300" />
+                  <span className="px-3 text-xs font-medium uppercase tracking-wider text-cinnamon-400">
+                    {t("orDivider")}
+                  </span>
+                  <div className="flex-1 border-t border-sand-300" />
+                </div>
+
+                <form onSubmit={handlePhoneSubmit} className="space-y-4" noValidate>
                   <div>
                     <label
                       htmlFor="login-phone"
-                      className="mb-1.5 block text-sm font-medium text-cinnamon-700"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-cinnamon-600"
                     >
                       {t("phoneLabel")}
                     </label>
                     <div className="relative flex items-center">
-                      <span className="inline-flex h-11 items-center gap-1 rounded-l-xl border border-r-0 border-input bg-sand-100 px-3 text-sm font-semibold text-cinnamon-600">
-                        <Phone className="h-3.5 w-3.5 text-chili-500" />
+                      <span className="pointer-events-none absolute left-3 inline-flex items-center gap-1 border-r border-sand-300 pr-2 text-xs font-bold text-cinnamon-700">
+                        <Phone className="h-3.5 w-3.5 text-cinnamon-500" />
                         +91
                       </span>
                       <Input
                         ref={phoneInputRef}
                         id="login-phone"
-                        name="phone"
                         type="tel"
                         inputMode="numeric"
-                        maxLength={10}
                         autoComplete="tel-national"
+                        maxLength={10}
+                        placeholder={t("phonePlaceholder")}
                         value={phone}
                         onChange={(e) =>
-                          setPhone(e.target.value.replace(/\D/g, ""))
+                          setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                         }
-                        placeholder="9820012345"
-                        disabled={isSubmitting}
-                        className="rounded-l-none"
-                        required
+                        className="pl-[4.5rem]"
+                        disabled={isSubmitting || isGoogleLoading}
                       />
                     </div>
                   </div>
@@ -430,8 +448,8 @@ export function LoginModal() {
                   <Button
                     type="submit"
                     size="lg"
-                    disabled={isSubmitting}
-                    className="mt-2 w-full"
+                    className="w-full"
+                    disabled={isSubmitting || isGoogleLoading}
                   >
                     {isSubmitting ? (
                       <>
@@ -439,272 +457,169 @@ export function LoginModal() {
                         {t("sendingOtp")}
                       </>
                     ) : (
-                      t("sendOtp")
-                    )}
-                  </Button>
-
-                  <p className="text-center text-xs text-cinnamon-500">
-                    {t("newCustomerPrompt")}{" "}
-                    <button
-                      type="button"
-                      onClick={() => switchTab("register")}
-                      className="font-semibold text-chili-500 hover:underline"
-                    >
-                      {t("createFreeLink")}
-                    </button>
-                  </p>
-                </form>
-              ) : (
-                <form
-                  onSubmit={handleVerifyOtpSubmit}
-                  className="space-y-4"
-                  noValidate
-                >
-                  <div className="flex items-center justify-between rounded-xl border border-sand-300 bg-sand-100 px-3.5 py-2.5 text-xs text-cinnamon-600">
-                    <span>{t("otpSentToast", { phone })}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOtpSent(false);
-                        setOtp("");
-                        setDevOtpHint(null);
-                        setError(null);
-                      }}
-                      className="font-semibold text-chili-500 hover:underline"
-                    >
-                      {t("changePhone")}
-                    </button>
-                  </div>
-
-                  {devOtpHint && (
-                    <div className="rounded-xl border border-turmeric-300 bg-turmeric-50 px-3.5 py-2.5 text-xs text-cinnamon-700">
-                      <span className="font-semibold">{t("testModeOtp")}</span>{" "}
-                      <code className="rounded bg-cream-50 px-1.5 py-0.5 font-mono text-sm font-bold text-chili-600">
-                        {devOtpHint}
-                      </code>{" "}
-                      <span className="text-cinnamon-500">{t("noSmsNote")}</span>
-                    </div>
-                  )}
-
-                  <div>
-                    <label
-                      htmlFor="login-otp"
-                      className="mb-1.5 block text-sm font-medium text-cinnamon-700"
-                    >
-                      {t("otpLabel")}
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cinnamon-400" />
-                      <Input
-                        ref={otpInputRef}
-                        id="login-otp"
-                        name="otp"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        autoComplete="one-time-code"
-                        value={otp}
-                        onChange={(e) =>
-                          setOtp(e.target.value.replace(/\D/g, ""))
-                        }
-                        placeholder={t("otpPlaceholder")}
-                        disabled={isSubmitting}
-                        className="pl-10 tracking-[0.25em] font-semibold"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    size="lg"
-                    disabled={isSubmitting}
-                    className="w-full"
-                  >
-                    {isSubmitting ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t("loggingIn")}
+                        {t("sendOtp")}
+                        <ArrowRight className="h-4 w-4" />
                       </>
-                    ) : (
-                      t("loginBtn")
                     )}
                   </Button>
-
-                  <div className="flex items-center justify-between text-xs text-cinnamon-500">
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => void handleSendOtp()}
-                      className="font-semibold text-chili-500 hover:underline disabled:opacity-50"
-                    >
-                      {t("resendOtp")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => switchTab("register")}
-                      className="hover:underline"
-                    >
-                      {t("tabRegister")}
-                    </button>
-                  </div>
                 </form>
-              )
-            ) : (
+
+                <p className="text-center text-[11px] leading-relaxed text-cinnamon-500">
+                  {t("termsPrefix")}{" "}
+                  <Link
+                    href="/policies/terms"
+                    onClick={closeModal}
+                    className="font-semibold text-chili-600 underline underline-offset-2 hover:text-chili-700"
+                  >
+                    {t("termsLink")}
+                  </Link>{" "}
+                  {t("andWord")}{" "}
+                  <Link
+                    href="/policies/privacy"
+                    onClick={closeModal}
+                    className="font-semibold text-chili-600 underline underline-offset-2 hover:text-chili-700"
+                  >
+                    {t("privacyLink")}
+                  </Link>
+                  .
+                </p>
+              </div>
+            )}
+
+            {/* SCREEN 2: 6 Single-Digit OTP Boxes */}
+            {screen === "otp" && (
               <form
-                onSubmit={handleRegisterSubmit}
-                className="space-y-3.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submitOtpCode(otp);
+                }}
+                className="mt-6 space-y-5"
                 noValidate
               >
                 <div>
-                  <label
-                    htmlFor="reg-name"
-                    className="mb-1 block text-sm font-medium text-cinnamon-700"
-                  >
-                    {t("nameLabel")}
-                  </label>
-                  <Input
-                    ref={nameInputRef}
-                    id="reg-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder={t("namePlaceholder")}
-                    disabled={isSubmitting}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="reg-phone"
-                    className="mb-1 block text-sm font-medium text-cinnamon-700"
-                  >
-                    {t("phoneLabel")}
-                  </label>
-                  <div className="relative flex items-center">
-                    <span className="inline-flex h-11 items-center gap-1 rounded-l-xl border border-r-0 border-input bg-sand-100 px-3 text-sm font-semibold text-cinnamon-600">
-                      +91
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-cinnamon-600">
+                      {t("otpLabel")}
                     </span>
-                    <Input
-                      id="reg-phone"
-                      name="phone"
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={10}
-                      autoComplete="tel-national"
-                      value={regPhone}
-                      onChange={(e) =>
-                        setRegPhone(e.target.value.replace(/\D/g, ""))
-                      }
-                      placeholder="9820012345"
-                      disabled={isSubmitting}
-                      className="rounded-l-none"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="reg-password"
-                    className="mb-1 block text-sm font-medium text-cinnamon-700"
-                  >
-                    {t("passwordLabel")}{" "}
-                    <span className="text-xs font-normal text-cinnamon-400">
-                      {t("minChars")}
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <Input
-                      id="reg-password"
-                      name="password"
-                      type={showRegPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder={t("passwordPlaceholder")}
-                      disabled={isSubmitting}
-                      className="pr-11"
-                      required
-                    />
                     <button
                       type="button"
-                      onClick={() => setShowRegPassword((prev) => !prev)}
-                      aria-label={
-                        showRegPassword ? t("hidePassword") : t("showPassword")
-                      }
-                      className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-cinnamon-400 transition-colors hover:bg-sand-100 hover:text-cinnamon-700"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        setError(null);
+                        setOtp("");
+                        setScreen("phone");
+                      }}
+                      className="text-xs font-semibold text-chili-600 hover:underline"
                     >
-                      {showRegPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
+                      {t("changeNumber")}
                     </button>
                   </div>
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="reg-confirm-password"
-                    className="mb-1 block text-sm font-medium text-cinnamon-700"
-                  >
-                    {t("confirmPasswordLabel")}
-                  </label>
-                  <Input
-                    id="reg-confirm-password"
-                    name="confirmPassword"
-                    type={showRegPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    value={regConfirmPassword}
-                    onChange={(e) => setRegConfirmPassword(e.target.value)}
-                    placeholder={t("confirmPasswordPlaceholder")}
+                  <OtpDigitInput
+                    value={otp}
+                    onChange={(next) => {
+                      if (error) setError(null);
+                      setOtp(next);
+                    }}
+                    onComplete={(full) => {
+                      void submitOtpCode(full);
+                    }}
                     disabled={isSubmitting}
-                    required
+                    hasError={Boolean(error)}
+                    ariaLabelPrefix={t("otpDigitPrefix")}
                   />
+
+                  <div className="mt-3 flex items-center justify-end text-xs">
+                    {resendSeconds > 0 ? (
+                      <span className="font-medium text-cinnamon-400">
+                        {t("resendIn", { seconds: resendSeconds })}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => void requestOtp(true)}
+                        className="font-semibold text-chili-600 hover:underline"
+                      >
+                        {t("resendOtp")}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={isSubmitting}
-                  className="mt-1 w-full"
+                  className="w-full"
+                  disabled={isSubmitting || otp.length < 6}
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      {t("creating")}
+                      {t("loggingIn")}
                     </>
                   ) : (
-                    <>
-                      <UserPlus className="h-4 w-4" />
-                      {t("createAccountBtn")}
-                    </>
+                    t("loginBtn")
                   )}
                 </Button>
-
-                <p className="text-center text-xs text-cinnamon-500">
-                  {t("alreadyHaveAccount")}{" "}
-                  <button
-                    type="button"
-                    onClick={() => switchTab("login")}
-                    className="font-semibold text-chili-500 hover:underline"
-                  >
-                    {t("tabLogin")}
-                  </button>
-                </p>
               </form>
             )}
 
-            <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-sand-200 pt-4 text-xs text-cinnamon-400">
-              <Lock className="h-3.5 w-3.5 text-cardamom-500" />
+            {/* SCREEN 3: New User Name Prompt */}
+            {screen === "name" && (
+              <form onSubmit={handleSaveName} className="mt-6 space-y-4" noValidate>
+                <div>
+                  <label
+                    htmlFor="login-new-name"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-cinnamon-600"
+                  >
+                    {t("nameLabel")}
+                  </label>
+                  <div className="relative flex items-center">
+                    <UserIcon className="pointer-events-none absolute left-3 h-4 w-4 text-cinnamon-400" />
+                    <Input
+                      ref={nameInputRef}
+                      id="login-new-name"
+                      type="text"
+                      autoComplete="name"
+                      maxLength={80}
+                      placeholder={t("namePlaceholder")}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="pl-9"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t("savingName")}
+                    </>
+                  ) : (
+                    <>
+                      {t("continueBtn")}
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            )}
+
+            <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-sand-200 pt-4 text-center text-[11px] text-cinnamon-400">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-turmeric-600" />
               <span>{t("sessionFooterNote")}</span>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

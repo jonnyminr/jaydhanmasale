@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { checkRateLimit, extractClientIp } from "@/server/rate-limit";
 import {
   issuePhoneOtp,
+  OtpRateLimitError,
   sendOtpSchema,
 } from "@/server/services/auth-service";
 
-const OTP_SEND_WINDOW_MS = 15 * 60 * 1000;
-const OTP_SEND_MAX = 5;
+const OTP_SEND_IP_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+const OTP_SEND_IP_MAX = 15;
 
 export async function POST(request: Request) {
   try {
@@ -15,21 +16,28 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Enter a valid 10-digit mobile number" },
+        {
+          error:
+            parsed.error.issues[0]?.message ??
+            "Enter a valid 10-digit Indian mobile number",
+        },
         { status: 400 }
       );
     }
 
     const ip = extractClientIp(request.headers);
-    const rate = checkRateLimit(
-      `otp-send:${ip}:${parsed.data.phone}`,
-      OTP_SEND_MAX,
-      OTP_SEND_WINDOW_MS
+    const ipRate = checkRateLimit(
+      `otp-send-ip:${ip}`,
+      OTP_SEND_IP_MAX,
+      OTP_SEND_IP_WINDOW_MS
     );
 
-    if (!rate.allowed) {
+    if (!ipRate.allowed) {
       return NextResponse.json(
-        { error: "Too many OTP requests. Please wait 15 minutes and try again." },
+        {
+          error: "Too many OTP requests from this network. Please try again later.",
+          retryAfterSeconds: ipRate.retryAfterSeconds,
+        },
         { status: 429 }
       );
     }
@@ -37,10 +45,14 @@ export async function POST(request: Request) {
     const result = await issuePhoneOtp(parsed.data.phone);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-    if (error instanceof Error && error.message === "USER_NOT_FOUND") {
+    if (error instanceof OtpRateLimitError) {
       return NextResponse.json(
-        { error: "No account found with this mobile number. Please create an account first." },
-        { status: 404 }
+        {
+          error: error.message,
+          code: error.code,
+          retryAfterSeconds: error.retryAfterSeconds,
+        },
+        { status: 429 }
       );
     }
 

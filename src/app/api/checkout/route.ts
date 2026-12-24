@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { db } from "@/server/db";
 import { checkRateLimit, extractClientIp } from "@/server/rate-limit";
 import {
   checkoutRequestSchema,
@@ -16,6 +17,20 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Authentication required" },
         { status: 401 }
+      );
+    }
+
+    const dbUser = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { phoneVerifiedAt: true },
+    });
+    if (!dbUser?.phoneVerifiedAt) {
+      return NextResponse.json(
+        {
+          error: "Please verify your mobile number before proceeding to payment.",
+          code: "PHONE_VERIFICATION_REQUIRED",
+        },
+        { status: 403 }
       );
     }
 

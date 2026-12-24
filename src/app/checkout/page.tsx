@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
 import { Footer } from "@/components/landing/footer";
 import { StoreHeader } from "@/components/shared/store-header";
+import { db } from "@/server/db";
 import { listUserAddresses } from "@/server/services/address-service";
 import { getStoreShippingConfig } from "@/server/services/catalog-service";
 
@@ -25,9 +26,13 @@ export default async function CheckoutPage() {
     redirect("/cart?login=1&callbackUrl=/checkout");
   }
 
-  const [addresses, shippingConfig] = await Promise.all([
+  const [addresses, shippingConfig, dbUser] = await Promise.all([
     listUserAddresses(session.user.id),
     getStoreShippingConfig(),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { name: true, phone: true, phoneVerifiedAt: true },
+    }),
   ]);
 
   return (
@@ -52,8 +57,9 @@ export default async function CheckoutPage() {
               per500gAdditionalPaise: shippingConfig.per500gAdditionalPaise,
             }}
             razorpayKeyId={process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? ""}
-            userDefaultName={session.user.name || ""}
-            userDefaultPhone={session.user.phone || ""}
+            userDefaultName={dbUser?.name || session.user.name || ""}
+            userDefaultPhone={dbUser?.phone || session.user.phone || ""}
+            initialPhoneVerified={Boolean(dbUser?.phoneVerifiedAt)}
           />
         </div>
       </main>

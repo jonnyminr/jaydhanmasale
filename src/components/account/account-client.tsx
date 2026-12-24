@@ -71,7 +71,7 @@ export function AccountClient({
   const tCommon = useTranslations("common");
 
   const [name, setName] = React.useState(profile.name);
-  const [email, setEmail] = React.useState(profile.email ?? "");
+  const email = profile.email ?? "";
   const [savingProfile, setSavingProfile] = React.useState(false);
 
   const [addresses, setAddresses] =
@@ -113,7 +113,6 @@ export function AccountClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          email: email.trim(),
           locale,
         }),
       });
@@ -242,7 +241,7 @@ export function AccountClient({
                 <Phone className="pointer-events-none absolute left-3 h-4 w-4 text-cinnamon-400" />
                 <Input
                   id="account-phone"
-                  value={`+91 ${profile.phone}`}
+                  value={profile.phone ? `+91 ${profile.phone}` : t("phonePending")}
                   disabled
                   className="bg-sand-100 pl-9 text-cinnamon-600"
                 />
@@ -278,8 +277,9 @@ export function AccountClient({
                 id="account-email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                disabled
+                placeholder={t("emailGooglePlaceholder")}
+                className="bg-sand-100 text-cinnamon-600"
               />
             </div>
 

@@ -42,7 +42,11 @@ export const authConfig = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id as string;
-        token.phone = user.phone;
+        token.name = user.name ?? null;
+        token.email = user.email ?? null;
+        token.picture = user.image ?? null;
+        token.phone = user.phone ?? null;
+        token.phoneVerified = Boolean(user.phoneVerified);
         token.username = user.username ?? null;
         token.role = user.role;
         token.locale = user.locale ?? "en";
@@ -52,7 +56,13 @@ export const authConfig = {
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.phone = token.phone as string;
+        session.user.name = (token.name as string | null) ?? null;
+        if (typeof token.email === "string") {
+          session.user.email = token.email;
+        }
+        session.user.image = (token.picture as string | null) ?? null;
+        session.user.phone = (token.phone as string | null) ?? null;
+        session.user.phoneVerified = Boolean(token.phoneVerified);
         session.user.username = (token.username as string | null) ?? null;
         session.user.role = token.role as Role;
         session.user.locale = (token.locale as string | undefined) ?? "en";
